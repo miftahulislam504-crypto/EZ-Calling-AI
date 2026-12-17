@@ -1,0 +1,66 @@
+{
+  "drill": "restore",
+  "startedAt": "2026-12-01T19:50:29.931Z",
+  "passed": true,
+  "steps": [
+    {
+      "id": 1,
+      "title": "Find the newest complete backup",
+      "ok": true,
+      "detail": "backup-20261201T195029Z (1 backup on hand)",
+      "ms": 1
+    },
+    {
+      "id": 2,
+      "title": "Check the manifest signature and every file",
+      "ok": true,
+      "detail": "1 files verified, all decrypt",
+      "ms": 2
+    },
+    {
+      "id": 3,
+      "title": "Restore into an empty scratch folder",
+      "ok": true,
+      "detail": "1 files, 102350 bytes into /tmp/vap-restore-drill-QhiTCd/data",
+      "ms": 2
+    },
+    {
+      "id": 4,
+      "title": "Same tables, same row counts, every row has a workspace",
+      "ok": true,
+      "detail": "44 tables, 127 rows",
+      "ms": 2
+    },
+    {
+      "id": 5,
+      "title": "Start the application from the restored copy",
+      "ok": true,
+      "detail": "readiness answered 200; workers were not started",
+      "ms": 54
+    },
+    {
+      "id": 6,
+      "title": "Verify every audit chain and its head",
+      "ok": true,
+      "detail": "2 chains intact",
+      "ms": 0
+    },
+    {
+      "id": 7,
+      "title": "Check that no row points at a missing record",
+      "ok": true,
+      "detail": "51 references checked",
+      "ms": 1
+    }
+  ],
+  "backup": "backup-20261201T195029Z",
+  "backupCreatedAt": "2026-12-01T19:50:29.746Z",
+  "backupEncrypted": true,
+  "backupAgeMinutes": 0,
+  "recoveryMs": 63,
+  "readyMs": 60,
+  "targetMinutes": 15,
+  "withinTarget": true,
+  "rows": 127,
+  "totalMs": 64
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Platform status - EZ Calling AI</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <main id="main" class="center-page">
+    <div class="center-card stack status-wide">
+      <div class="brand"><span class="logo" aria-hidden="true"></span><span>EZ Calling AI</span></div>
+      <h1>Platform status</h1>
+      <div id="state" class="status-hero status-plain" role="status" aria-live="polite">Checking...</div>
+      <p class="faint" id="stamp"></p>
+      <div id="board" class="stack"></div>
+      <p class="muted">This page shows the state of the platform and the incidents we have posted. It holds no customer or business data. Problems that affect one business are shown to that business inside the dashboard. <a href="/developers.html">Developer portal</a></p>
+    </div>
+  </main>
+  <script type="module" src="/assets/status.js"></script>
+</body>
+</html>

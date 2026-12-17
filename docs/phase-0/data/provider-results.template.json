@@ -1,0 +1,264 @@
+{
+  "note": "Copy this file to provider-results.json and fill it from the vendor questionnaire and the real-network test. Every criterion starts as unknown. A criterion that depends on the real mobile network cannot earn full credit without evidenceType real_network.",
+  "exitThresholds": {
+    "minCalls": 50,
+    "minSuccessRate": 0.95
+  },
+  "providers": [
+    {
+      "providerId": "candidate-a-cpaas",
+      "name": "Candidate A (global CPaaS)",
+      "criteria": {
+        "outbound_coverage": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "caller_id": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "bangla_audio": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "dtmf_reliability": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "status_webhooks": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "transfer_bridge": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "concurrency": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "rate_limits_billing": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "billing_increment": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "uptime_sla": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "webhook_security": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "data_location": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "regulatory": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "media_streaming": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "portability": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        }
+      },
+      "reliability": {
+        "totalCalls": 0,
+        "successfulCalls": 0
+      }
+    },
+    {
+      "providerId": "candidate-b-local-ivr",
+      "name": "Candidate B (Bangladesh IVR vendor)",
+      "criteria": {
+        "outbound_coverage": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "caller_id": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "bangla_audio": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "dtmf_reliability": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "status_webhooks": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "transfer_bridge": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "concurrency": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "rate_limits_billing": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "billing_increment": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "uptime_sla": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "webhook_security": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "data_location": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "regulatory": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "media_streaming": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "portability": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        }
+      },
+      "reliability": {
+        "totalCalls": 0,
+        "successfulCalls": 0
+      }
+    },
+    {
+      "providerId": "candidate-c-sip-pbx",
+      "name": "Candidate C (self-hosted PBX with local SIP trunk)",
+      "criteria": {
+        "outbound_coverage": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "caller_id": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "bangla_audio": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "dtmf_reliability": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "status_webhooks": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "transfer_bridge": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "concurrency": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "rate_limits_billing": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "billing_increment": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "uptime_sla": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "webhook_security": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "data_location": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "regulatory": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "media_streaming": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        },
+        "portability": {
+          "status": "unknown",
+          "evidenceType": "none",
+          "evidence": ""
+        }
+      },
+      "reliability": {
+        "totalCalls": 0,
+        "successfulCalls": 0
+      }
+    }
+  ]
+}

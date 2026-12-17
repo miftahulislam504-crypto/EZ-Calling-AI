@@ -1,0 +1,149 @@
+{
+  "version": "1.0",
+  "description": "Machine-readable order lifecycle for the order confirmation use case (plan section 8.1). Phase 1 and Phase 3 implement the server-side state machine from this specification.",
+  "initial": "PENDING",
+  "states": [
+    "PENDING",
+    "CONFIRMATION_PENDING",
+    "CONFIRMED",
+    "CANCELLATION_REQUESTED",
+    "CANCELLED",
+    "PROCESSING",
+    "SHIPPED",
+    "DELIVERED"
+  ],
+  "terminal": [
+    "CANCELLED",
+    "DELIVERED"
+  ],
+  "actors": [
+    "platform",
+    "website",
+    "customer_ivr",
+    "agent",
+    "business_policy"
+  ],
+  "transitions": [
+    {
+      "from": "PENDING",
+      "to": "CONFIRMATION_PENDING",
+      "actor": "platform",
+      "trigger": "confirmation_workflow_started"
+    },
+    {
+      "from": "PENDING",
+      "to": "CANCELLED",
+      "actor": "website",
+      "trigger": "order.cancelled"
+    },
+    {
+      "from": "CONFIRMATION_PENDING",
+      "to": "CONFIRMED",
+      "actor": "customer_ivr",
+      "trigger": "dtmf_1"
+    },
+    {
+      "from": "CONFIRMATION_PENDING",
+      "to": "CONFIRMED",
+      "actor": "agent",
+      "trigger": "agent_confirmed"
+    },
+    {
+      "from": "CONFIRMATION_PENDING",
+      "to": "CANCELLATION_REQUESTED",
+      "actor": "customer_ivr",
+      "trigger": "dtmf_3"
+    },
+    {
+      "from": "CONFIRMATION_PENDING",
+      "to": "CANCELLATION_REQUESTED",
+      "actor": "agent",
+      "trigger": "agent_recorded_cancellation_request"
+    },
+    {
+      "from": "CONFIRMATION_PENDING",
+      "to": "CANCELLED",
+      "actor": "website",
+      "trigger": "order.cancelled"
+    },
+    {
+      "from": "CANCELLATION_REQUESTED",
+      "to": "CANCELLED",
+      "actor": "business_policy",
+      "trigger": "cancellation_approved"
+    },
+    {
+      "from": "CANCELLATION_REQUESTED",
+      "to": "CANCELLED",
+      "actor": "website",
+      "trigger": "order.cancelled"
+    },
+    {
+      "from": "CANCELLATION_REQUESTED",
+      "to": "CONFIRMED",
+      "actor": "agent",
+      "trigger": "cancellation_withdrawn"
+    },
+    {
+      "from": "CONFIRMED",
+      "to": "CANCELLATION_REQUESTED",
+      "actor": "agent",
+      "trigger": "agent_recorded_cancellation_request"
+    },
+    {
+      "from": "CONFIRMED",
+      "to": "PROCESSING",
+      "actor": "website",
+      "trigger": "order.processing"
+    },
+    {
+      "from": "CONFIRMED",
+      "to": "CANCELLED",
+      "actor": "website",
+      "trigger": "order.cancelled"
+    },
+    {
+      "from": "PROCESSING",
+      "to": "SHIPPED",
+      "actor": "website",
+      "trigger": "shipment.shipped"
+    },
+    {
+      "from": "PROCESSING",
+      "to": "CANCELLED",
+      "actor": "website",
+      "trigger": "order.cancelled"
+    },
+    {
+      "from": "SHIPPED",
+      "to": "DELIVERED",
+      "actor": "website",
+      "trigger": "order.delivered"
+    },
+    {
+      "from": "PENDING",
+      "to": "CANCELLATION_REQUESTED",
+      "actor": "website",
+      "trigger": "order.cancellation_requested"
+    },
+    {
+      "from": "CONFIRMATION_PENDING",
+      "to": "CANCELLATION_REQUESTED",
+      "actor": "website",
+      "trigger": "order.cancellation_requested"
+    },
+    {
+      "from": "CONFIRMED",
+      "to": "CANCELLATION_REQUESTED",
+      "actor": "website",
+      "trigger": "order.cancellation_requested"
+    }
+  ],
+  "notes": [
+    "A cancellation request is never a cancellation: customer_ivr can only reach CANCELLATION_REQUESTED.",
+    "When retries are exhausted without a response the order stays CONFIRMATION_PENDING; the workflow ends with outcome 'unreached' and the website is notified (open decision OD-03).",
+    "Provider callbacks never write order state directly; they produce call events that the workflow turns into the transitions above.",
+    "Phase 2 addition: the website can report that a customer asked to cancel (order.cancellation_requested). It reaches CANCELLATION_REQUESTED only, never CANCELLED; the business decides.",
+    "Phase 2 rule: a website event that is not a valid transition is recorded with applied=false and does not change the platform state. The website's own status label is kept separately as external_status."
+  ]
+}

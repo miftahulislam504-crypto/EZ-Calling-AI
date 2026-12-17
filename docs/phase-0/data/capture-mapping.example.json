@@ -1,0 +1,26 @@
+{
+  "callIdPaths": [
+    "call_id",
+    "CallSid",
+    "callSid",
+    "uuid",
+    "id",
+    "data.call_id",
+    "data.id"
+  ],
+  "statusPaths": [
+    "status",
+    "CallStatus",
+    "call_status",
+    "event",
+    "data.status"
+  ],
+  "timestampPaths": [
+    "timestamp",
+    "Timestamp",
+    "occurred_at",
+    "time",
+    "created_at",
+    "data.timestamp"
+  ]
+}
