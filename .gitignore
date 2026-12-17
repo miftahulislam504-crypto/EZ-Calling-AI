@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.*
+!.env.example
+captures/
+docs/phase-0/evidence/*
+!docs/phase-0/evidence/.gitkeep
+!docs/phase-0/evidence/evidence-log.template.csv
+dist/
+coverage/
+*.log
+.DS_Store
+data/
+*.tmp
+.vscode/
+.idea/
+tsconfig.tsbuildinfo

@@ -1,0 +1,8 @@
+{
+  "name": "@vap/ai-agent",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure code for the AI voice agent (Phase 6): Bangla text handling, guardrails, tool allowlist, sandbox language model, knowledge retrieval, evaluation and the streaming proof-of-concept model. No I/O.",
+  "main": "src/index.mjs"
+}

@@ -1,0 +1,46 @@
+# CI for every push and pull request (plan section 18: lint, typecheck, tests, migration gate).
+# NOT YET RUN: written in an environment without network access to GitHub or the npm registry.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm install
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run migrations:check
+      - run: npm run openapi && git diff --exit-code docs/openapi.json
+      - run: npm test
+  browser:
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm test
+  container-scan:
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infrastructure/docker/api.Dockerfile -t vap-api:ci .
+      - run: docker build -f infrastructure/docker/dashboard.Dockerfile -t vap-dashboard:ci .

@@ -1,0 +1,8 @@
+{
+  "name": "@vap/connector-kit",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure connector kit: inbound request checks, field mapping, outbound templates, validation and starter profiles for CRM, ERP, payment, shipping and chat systems (plan sections 4.2, 4.5, 20 Phase 8). No I/O.",
+  "main": "src/index.mjs"
+}

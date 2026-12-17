@@ -1,0 +1,50 @@
+# Local and staging dry-run stack. NOT YET RUN (no Docker in the authoring environment).
+# PostgreSQL and Redis are included for the adapters that arrive when network access allows installing their clients;
+# until then the API uses the durable-file store, which is why ALLOW_NON_DURABLE_STORE is set. Do not use this file as is in production.
+name: voice-automation
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vap
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: vap
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U vap"], interval: 10s, timeout: 3s, retries: 5 }
+    networks: [backend]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s, timeout: 3s, retries: 5 }
+    networks: [backend]
+  api:
+    build: { context: ., dockerfile: infrastructure/docker/api.Dockerfile }
+    environment:
+      APP_ENV: staging
+      API_HOST: 0.0.0.0
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL (https)}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?set APP_SECRET_KEY}
+      METRICS_TOKEN: ${METRICS_TOKEN:?set METRICS_TOKEN}
+      STORE_DRIVER: file
+      DATA_DIR: /app/data
+      QUEUE_DRIVER: memory
+      ALLOW_NON_DURABLE_STORE: "true"
+      TRUST_PROXY: "true"
+      REGISTRATION_MODE: bootstrap
+    volumes: [apidata:/app/data]
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    networks: [backend, frontend]
+  dashboard:
+    build: { context: ., dockerfile: infrastructure/docker/dashboard.Dockerfile }
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL (https)}
+      API_BASE_URL: http://api:4000
+      TRUST_PROXY: "true"
+    ports: ["3000:3000"]
+    depends_on: [api]
+    networks: [frontend]
+networks:
+  backend: { internal: true }
+  frontend: {}
+volumes: { pgdata: {}, redisdata: {}, apidata: {} }

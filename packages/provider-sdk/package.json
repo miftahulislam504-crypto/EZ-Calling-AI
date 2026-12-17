@@ -1,0 +1,8 @@
+{
+  "name": "@vap/provider-sdk",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.mjs",
+  "description": "Provider capability keys, selection gate scoring and webhook signature helpers."
+}

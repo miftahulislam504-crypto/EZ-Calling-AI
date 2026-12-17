@@ -1,0 +1,23 @@
+{
+  "event_id": "evt_10001",
+  "event_type": "order.created",
+  "occurred_at": "2026-11-22T10:00:00Z",
+  "schema_version": "1.0",
+  "data": {
+    "order_id": "ORD-10001",
+    "customer": {
+      "name": "Customer Name",
+      "phone": "+8801712345678",
+      "language": "bn"
+    },
+    "items": [
+      {
+        "name": "Product A",
+        "quantity": 2
+      }
+    ],
+    "total_amount": 1200,
+    "currency": "BDT",
+    "status": "PENDING"
+  }
+}

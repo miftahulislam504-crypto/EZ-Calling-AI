@@ -1,0 +1,40 @@
+{
+  "name": "voice-automation-platform",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "description": "EZ Calling AI: an API-first, multi-tenant voice automation platform.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "verify": "npm run lint && npm run migrations:check && npm test",
+    "lint": "node scripts/lint.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "migrations:check": "node scripts/check-migrations.mjs",
+    "openapi": "node scripts/generate-openapi.mjs",
+    "start:api": "node apps/api/src/main.mjs",
+    "start:dashboard": "node apps/dashboard/server.mjs",
+    "start:webhook-worker": "node apps/webhook-worker/src/main.mjs",
+    "phase2:receiver": "node infrastructure/scripts/phase2/webhook-receiver.mjs",
+    "phase0:capture": "node infrastructure/scripts/phase0/webhook-capture-server.mjs",
+    "phase0:analyze": "node infrastructure/scripts/phase0/analyze-capture.mjs",
+    "phase0:cost": "node infrastructure/scripts/phase0/cost-model.mjs",
+    "phase0:score": "node infrastructure/scripts/phase0/score-providers.mjs",
+    "start:call-worker": "node apps/call-worker/src/main.mjs",
+    "start:workflow-worker": "node apps/workflow-worker/src/main.mjs",
+    "ops:backup": "node infrastructure/scripts/phase4/backup.mjs",
+    "ops:restore-drill": "node infrastructure/scripts/phase4/restore-drill.mjs",
+    "ai:review-sheet": "node scripts/generate-ai-review.mjs",
+    "phase6:streaming-poc": "node infrastructure/scripts/phase6/streaming-poc.mjs"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
+}

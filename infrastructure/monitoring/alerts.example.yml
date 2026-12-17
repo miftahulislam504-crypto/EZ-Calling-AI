@@ -1,0 +1,36 @@
+# Example Prometheus alert rules for the Phase 1 metrics (plan section 16.2). NOT YET LOADED into a Prometheus server.
+groups:
+  - name: voice-automation-foundation
+    rules:
+      - alert: ApiReadinessDown
+        expr: probe_success{job="vap-ready"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations: { summary: "API readiness check failing (store or queue unavailable)" }
+      - alert: HighServerErrorRate
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.02
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "More than 2 percent of API requests are failing" }
+      - alert: LoginFailureSpike
+        expr: sum(increase(auth_events_total{event="login",outcome=~"failure|locked"}[10m])) > 50
+        labels: { severity: warn }
+        annotations: { summary: "Unusual number of failed or locked sign-ins" }
+      - alert: QueueBacklog
+        expr: queue_oldest_waiting_job_age_seconds > 300
+        for: 5m
+        labels: { severity: warn }
+        annotations: { summary: "Jobs have been waiting more than five minutes" }
+      - alert: DeadLetterJobs
+        expr: queue_jobs{state="dead"} > 0
+        for: 10m
+        labels: { severity: warn }
+        annotations: { summary: "Jobs are in the dead-letter list and need review or replay" }
+      - alert: RateLimitPressure
+        expr: sum(increase(rate_limit_rejections_total[10m])) > 100
+        labels: { severity: warn }
+        annotations: { summary: "Many requests are being rate limited" }
+      - alert: UnexpectedErrors
+        expr: sum(increase(app_errors_total[10m])) > 5
+        labels: { severity: warn }
+        annotations: { summary: "Unexpected application errors captured by the error reporter" }
