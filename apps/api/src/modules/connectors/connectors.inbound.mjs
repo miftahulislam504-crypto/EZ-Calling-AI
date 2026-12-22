@@ -147,6 +147,7 @@ export function createInbound(parts) {
       return { request: toPublic(requests.get(id)), httpStatus: response.status };
     },
 
+    /** @param {any} businessId @param {any} [options] */
     listRequests(businessId, { connectorId, status, search, limit, cursor } = {}) {
       const needle = search?.toLowerCase();
       const rows = requests.find((r) => r.business_id === businessId && (!connectorId || r.connector_id === connectorId) && (!status || r.status === status)

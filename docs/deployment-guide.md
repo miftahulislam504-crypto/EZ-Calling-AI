@@ -34,6 +34,10 @@ Run `apps/webhook-worker` (`npm run start:webhook-worker`, image `infrastructure
 
 The API shuts down gracefully, so rolling updates are safe once more than one instance exists and sessions live in PostgreSQL. Migrations must be backward compatible with the previous release for one deploy; the migration gate (`npm run migrations:check`) enforces this by refusing renames, new NOT NULL columns without a default, type changes and destructive statements unless the file carries an `-- allow-breaking: <reason>` or `-- allow-destructive: <reason>` line. Backups, the restore drill and the rollback steps are in `docs/runbook.md` (Phase 4) and `docs/phase-4/restore-drill.md`.
 
+## Several instances
+
+Set `CLUSTER_INSTANCES`, one shared `APP_SECRET_KEY`, `STORE_DRIVER=postgres`, `QUEUE_DRIVER=bullmq`, `COORDINATION_DRIVER=redis` and `STORAGE_DRIVER=s3`. Put a load balancer in front that checks `GET /health/ready` (example: `infrastructure/deployment/haproxy.example.cfg`). Give containers a stop timeout of at least `DRAIN_DELAY_MS` plus `SHUTDOWN_GRACE_MS` plus 5 seconds. Size with `npm run scale:plan`. Details and what is not proven: `docs/phase-8/high-availability-and-scale.md`.
+
 ## Current limitation
 
 The PostgreSQL store adapter and the BullMQ driver need their client libraries, which could not be installed. Until then `docker-compose.yml` runs a staging-like stack with the durable-file store and sets `ALLOW_NON_DURABLE_STORE=true`. That is acceptable for a dry run only.

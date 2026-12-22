@@ -1,43 +1,41 @@
 {
-  "note": "PLACEHOLDER values only. Replace them with measured provider values before using the result for any decision.",
+  "note": "PLACEHOLDER figures, not quotes. Replace with measured provider values before any decision.",
   "scenario": {
-    "ordersPerDay": 300,
-    "avgAttemptsPerOrder": 1.6,
-    "answerRate": 0.6,
+    "ordersPerDay": 200,
+    "avgAttemptsPerOrder": 1.4,
+    "answerRate": 0.7,
     "confirmRateOfAnswered": 0.8,
     "transferRateOfAnswered": 0.1,
-    "avgRingSeconds": 18,
-    "avgConnectedSeconds": 40,
-    "avgTransferLegSeconds": 90,
-    "peakHourShare": 0.2,
+    "avgRingSeconds": 20,
+    "avgConnectedSeconds": 35,
+    "avgTransferLegSeconds": 120,
+    "peakHourShare": 0.15,
     "safetyFactor": 1.5
   },
   "providers": [
     {
-      "name": "Placeholder provider 1 (per-second billing)",
+      "name": "Example provider, per-minute billing",
       "currency": "BDT",
-      "ratePerMinute": 1.2,
+      "ratePerMinute": 2,
+      "billingIncrementSeconds": 60,
+      "minimumBilledSeconds": 0,
+      "chargeForUnanswered": false,
+      "perAttemptFee": 0,
+      "ttsCostPerCall": 0,
+      "transferLegBilled": true,
+      "numberMonthlyFee": 500
+    },
+    {
+      "name": "Example provider, per-second billing",
+      "currency": "BDT",
+      "ratePerMinute": 2.4,
       "billingIncrementSeconds": 1,
       "minimumBilledSeconds": 0,
       "chargeForUnanswered": false,
       "perAttemptFee": 0,
-      "ttsCostPerCall": 0.05,
-      "numberMonthlyFee": 500,
-      "transferLegBilled": true,
-      "transferRatePerMinute": 1.2
-    },
-    {
-      "name": "Placeholder provider 2 (per-minute billing)",
-      "currency": "BDT",
-      "ratePerMinute": 0.9,
-      "billingIncrementSeconds": 60,
-      "minimumBilledSeconds": 60,
-      "chargeForUnanswered": true,
-      "perAttemptFee": 0.1,
       "ttsCostPerCall": 0,
-      "numberMonthlyFee": 0,
       "transferLegBilled": true,
-      "transferRatePerMinute": 0.9
+      "numberMonthlyFee": 500
     }
   ]
 }

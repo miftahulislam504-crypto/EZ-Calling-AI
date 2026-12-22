@@ -2,6 +2,10 @@
 
 Full source: `docs/plan/voice-automation-platform-advanced-plan.md`. This summary is for orientation; the plan remains the authority and `docs/feature-traceability.md` tracks every capability.
 
+## Release status (version 0.8.0, 22 December 2026)
+
+All plan phases 0 to 8 have been built and tested against sandbox providers and models. The platform is **not** ready for real customers: see `docs/release/go-live-checklist.md`.
+
 ## Product
 
 EZ Calling AI is an API-first, multi-tenant voice automation platform. First deployment: private platform for the owner's Custom E-commerce Website. Later: multi-business SaaS. Primary market and language: Bangladesh, Bangla voice first, multilingual-ready.

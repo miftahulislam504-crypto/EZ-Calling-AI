@@ -21,6 +21,10 @@ export const TABLES = {
     unique: [['business_id', 'user_id']],
     tenantOwned: true,
   },
+  auth_lockouts: {
+    columns: ['id', 'key_hash', 'failure_count', 'locked_until', 'last_failure_at', 'created_at', 'updated_at'],
+    unique: [['key_hash']],
+  },
   sessions: {
     columns: ['id', 'user_id', 'token_hash', 'active_business_id', 'mfa_verified', 'ip', 'user_agent', 'device_label', 'created_at', 'last_seen_at', 'idle_expires_at', 'expires_at', 'revoked_at', 'revoked_reason'],
     unique: [['token_hash']],
@@ -507,6 +511,66 @@ export const TABLES = {
   connector_deliveries: {
     columns: ['id', 'business_id', 'connector_id', 'environment', 'outbox_event_id', 'event_id', 'event_type', 'rule_id', 'status', 'attempt_count', 'max_attempts', 'next_attempt_at', 'last_attempt_at', 'delivered_at', 'last_status_code', 'last_error', 'response_excerpt', 'duration_ms', 'is_test', 'created_at', 'updated_at'],
     unique: [['connector_id', 'outbox_event_id', 'rule_id']],
+    tenantOwned: true,
+  },
+  // ---- Phase 8 part 3: advanced analytics and optimization (plan sections 13.2, 13.3)
+  product_groups: {
+    columns: ['id', 'business_id', 'name', 'rules', 'created_by', 'created_at', 'updated_at', 'archived_at'],
+    unique: [['business_id', 'name']],
+    tenantOwned: true,
+  },
+  insight_settings: {
+    columns: ['id', 'business_id', 'sensitivity', 'anomaly_scan_enabled', 'notify_on_anomaly', 'min_sample_best_time', 'min_sample_retry_gap', 'updated_by', 'created_at', 'updated_at'],
+    unique: [['business_id']],
+    tenantOwned: true,
+  },
+  experiments: {
+    columns: ['id', 'business_id', 'environment', 'name', 'slot', 'language', 'campaign_id', 'control_script_id', 'challenger_script_id', 'split_percent', 'target_per_arm', 'status', 'started_at', 'ended_at', 'stop_reason', 'winner', 'result', 'note', 'created_by', 'created_at', 'updated_at'],
+    unique: [['business_id', 'environment', 'name']],
+    tenantOwned: true,
+  },
+  experiment_assignments: {
+    columns: ['id', 'business_id', 'experiment_id', 'call_id', 'variant', 'script_id', 'assigned_at'],
+    unique: [['experiment_id', 'call_id']],
+    tenantOwned: true,
+  },
+  anomalies: {
+    columns: ['id', 'business_id', 'environment', 'metric', 'scope_type', 'scope_id', 'scope_label', 'severity', 'status', 'measure', 'sample_size', 'window_start', 'window_end', 'first_detected_at', 'last_detected_at', 'detections', 'clean_scans', 'acknowledged_by', 'acknowledged_at', 'resolved_at', 'resolution', 'note', 'created_at', 'updated_at'],
+    unique: [],
+    tenantOwned: true,
+  },
+  // ---- Phase 8 part 4: the workflow marketplace and regional language support (plan sections 4.6, 20 Phase 8)
+  marketplace_listings: {
+    columns: ['id', 'slug', 'kind', 'publisher_type', 'publisher_business_id', 'publisher_name', 'title', 'summary', 'description', 'category', 'tags', 'languages', 'purpose', 'visibility', 'share_code', 'status', 'latest_version', 'install_count', 'rating_sum', 'rating_count', 'featured', 'open_report_count', 'hidden_for_reports', 'decision_note', 'decided_by', 'decided_at', 'created_by', 'created_at', 'updated_at', 'published_at', 'delisted_at'],
+    unique: [['slug'], ['share_code']],
+  },
+  marketplace_versions: {
+    columns: ['id', 'listing_id', 'version', 'status', 'definition', 'parameters', 'requirements', 'scan', 'hash', 'changelog', 'box_count', 'created_by', 'created_at', 'decided_by', 'decided_at', 'decision_note', 'published_at'],
+    unique: [['listing_id', 'version']],
+  },
+  marketplace_installs: {
+    columns: ['id', 'business_id', 'listing_id', 'version_id', 'version', 'kind', 'environment', 'workflow_id', 'script_ids', 'parameters', 'source', 'previous_install_id', 'installed_by', 'installed_at'],
+    unique: [],
+    tenantOwned: true,
+  },
+  marketplace_reviews: {
+    columns: ['id', 'listing_id', 'business_id', 'rating', 'body', 'status', 'hidden_reason', 'hidden_by', 'created_by', 'created_at', 'updated_at'],
+    unique: [['listing_id', 'business_id']],
+    tenantOwned: true,
+  },
+  marketplace_reports: {
+    columns: ['id', 'listing_id', 'business_id', 'reason', 'detail', 'status', 'resolved_by', 'resolved_at', 'resolution_note', 'created_by', 'created_at'],
+    unique: [],
+    tenantOwned: true,
+  },
+  workspace_languages: {
+    columns: ['id', 'business_id', 'code', 'enabled', 'review_state', 'reviewed_by', 'reviewer_name', 'reviewed_at', 'review_note', 'created_at', 'updated_at'],
+    unique: [['business_id', 'code']],
+    tenantOwned: true,
+  },
+  language_settings: {
+    columns: ['id', 'business_id', 'default_language', 'use_customer_language', 'updated_by', 'created_at', 'updated_at'],
+    unique: [['business_id']],
     tenantOwned: true,
   },
 };

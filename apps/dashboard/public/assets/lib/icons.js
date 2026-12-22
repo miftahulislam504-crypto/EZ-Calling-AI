@@ -59,6 +59,7 @@ export function icon(name, { size = 20, cls = '' } = {}) {
 
 /** Brand mark: five voice-wave bars. */
 export function logoMark(size = 22) {
-  return svg('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'aria-hidden': 'true', focusable: 'false' },
-    svg('path', { d: 'M4 10v4' }), svg('path', { d: 'M8 6.5v11' }), svg('path', { d: 'M12 3.5v17' }), svg('path', { d: 'M16 7.5v9' }), svg('path', { d: 'M20 10.5v3' }));
+  const img = document.createElement('img');
+  img.src = '/assets/logo.png'; img.alt = ''; img.width = size * 2; img.height = size * 2; img.className = 'logo-img';
+  return img;
 }

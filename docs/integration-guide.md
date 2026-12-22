@@ -313,3 +313,7 @@ If the other system cannot be changed to call the events API above, create a **c
 What your system should expect back: `202` accepted, `200` already received or ignored (no rule matched, or a non-JSON ping), `401` bad signature or secret, `422` the request could not be mapped (the answer lists every field), `409` an event for an order that is not known yet (send it again later), `503` the connector is paused (retry after the `retry-after` seconds).
 
 To receive results, turn on Sending on the connector, give the address and login, and choose which events go out. Each request has an `idempotency-key` that stays the same across retries; ignore a key you have already handled.
+
+## SDKs
+
+Node.js, Python and PHP clients for everything in this guide that your website calls (events, orders, health, webhook verification) are in `sdks/` with guides in `docs/sdk/`. They add one idempotency key per write, retries with backoff, request signing and typed errors. The catalogue is also shown on the developer portal and at `GET /public/sdks`. The PHP SDK has not been run; test it before relying on it.

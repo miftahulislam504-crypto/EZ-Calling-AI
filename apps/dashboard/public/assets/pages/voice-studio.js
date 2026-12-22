@@ -3,6 +3,8 @@ import { api } from '../lib/api.js';
 import { formatDateTime } from '../lib/format.js';
 import { checkbox, kvList } from '../lib/integration-ui.js';
 import { bangla } from '../lib/voice-ui.js';
+import { languagesTab } from './languages.js';
+import { speech } from '../lib/market-ui.js';
 import { aiAssistantTab, aiConversationsTab, aiKnowledgeTab, aiQualityTab } from './ai-agent.js';
 
 const LEVEL_KIND = { ok: 'ok', warn: 'warn', fail: 'bad' };
@@ -12,16 +14,18 @@ export async function voiceStudioPage(ctx, el, initialTab) {
   const base = `/businesses/${active.businessId}`;
   const tz = active.timezone;
   const canManage = ctx.can('voice.manage');
-  const TAB_IDS = ['prompts', 'recordings', 'pronunciation', 'assistant', 'knowledge', 'ai-conversations', 'ai-quality'];
-  const state = { tab: TAB_IDS.includes(initialTab) ? initialTab : 'prompts' };
+  const TAB_IDS = ['prompts', 'recordings', 'pronunciation', 'languages', 'assistant', 'knowledge', 'ai-conversations', 'ai-quality'];
+  const state = { tab: TAB_IDS.includes(initialTab) ? initialTab : 'prompts', language: 'bn' };
   const body = h('div'); const tabHolder = h('div');
-  const items = [{ id: 'prompts', label: 'Prompts' }, { id: 'recordings', label: 'Recordings' }, { id: 'pronunciation', label: 'Pronunciation' }, { id: 'assistant', label: 'AI assistant' }, { id: 'knowledge', label: 'Knowledge' }, { id: 'ai-conversations', label: 'AI conversations' }, { id: 'ai-quality', label: 'AI quality' }];
+  const items = [{ id: 'prompts', label: 'Prompts' }, { id: 'recordings', label: 'Recordings' }, { id: 'pronunciation', label: 'Pronunciation' }, { id: 'languages', label: 'Languages' }, { id: 'assistant', label: 'AI assistant' }, { id: 'knowledge', label: 'Knowledge' }, { id: 'ai-conversations', label: 'AI conversations' }, { id: 'ai-quality', label: 'AI quality' }];
   const drawTabs = () => mount(tabHolder, tabs(items, state.tab, (id) => { state.tab = id; show(); }));
   drawTabs();
   mount(el, h('div', { class: 'stack' }, pageHead({ title: 'Voice Studio', description: 'The Bangla prompts customers hear, and the AI assistant that can answer their questions during a call. Prompts and assistant settings are versioned: a call keeps the versions it started with, so editing never changes a call in progress.' }), tabHolder, body));
   const fail = (title) => (e) => toast({ title, body: e.message, kind: 'bad' });
   const renderers = {
     prompts: promptsTab, recordings: recordingsTab, pronunciation: pronunciationTab,
+    // Phase 8 part 4: regional language support
+    languages: (box) => languagesTab(ctx, box, show, (code) => { state.language = code; state.tab = 'prompts'; drawTabs(); show(); }),
     // Phase 6: the AI assistant. Its tabs redraw themselves when the environment or the data changes.
     assistant: (box) => aiAssistantTab(ctx, box, show), knowledge: (box) => aiKnowledgeTab(ctx, box, show), 'ai-conversations': (box) => aiConversationsTab(ctx, box, show), 'ai-quality': (box) => aiQualityTab(ctx, box, show),
   };
@@ -29,37 +33,42 @@ export async function voiceStudioPage(ctx, el, initialTab) {
 
   // ---------------------------------------------------------------- prompts
   async function promptsTab(box) {
-    const [lib, audio] = await Promise.all([api.get(`${base}/voice/prompts`), api.get(`${base}/voice/audio`)]);
+    const langs = (await api.get(`${base}/languages`).catch(() => ({ items: [] }))).items.filter((l) => l.enabled);
+    if (langs.length && !langs.some((l) => l.code === state.language)) state.language = 'bn';
+    const lang = state.language; const langName = langs.find((l) => l.code === lang)?.label ?? 'Bangla';
+    const [lib, audio] = await Promise.all([api.get(`${base}/voice/prompts?language=${lang}`), api.get(`${base}/voice/audio`)]);
     const unreviewed = lib.items.some((i) => i.published.note?.includes('native speaker'));
+    const picker = langs.length > 1 ? selectField({ label: 'Language', name: 'prompt-language', small: true, value: lang, options: langs.map((l) => ({ value: l.code, label: l.label })), onChange: (v) => { state.language = v; show(); } }).el : null;
     const card = (slot) => {
       const p = slot.published; const drafts = slot.versions.filter((v) => v.status === 'draft');
       return h('section', { class: 'card', 'data-testid': `prompt-${slot.key}` },
         h('div', { class: 'card-head' }, h('div', { class: 'row-wrap' }, h('h3', null, slot.label), badge(slot.code, 'plain'), badge(`Version ${p.version}`, 'ok'), p.mode === 'audio' ? badge('Recording', 'info') : badge('Spoken by text-to-speech', 'plain'), drafts.length > 0 && badge(`${drafts.length} draft${drafts.length === 1 ? '' : 's'}`, 'warn')),
           h('div', { class: 'row-wrap' }, button({ label: 'History', size: 'sm', onClick: () => history(slot) }), canManage && button({ label: 'New version', size: 'sm', kind: 'primary', onClick: () => editor(slot) }))),
-        h('div', { class: 'card-body stack-sm' }, h('p', { class: 'prompt-text' }, bangla(p.text)),
+        h('div', { class: 'card-body stack-sm' }, h('p', { class: 'prompt-text' }, speech(p.text, lang)),
           slot.variables.length > 0 ? h('div', { class: 'chips' }, ...slot.variables.map((v) => h('span', { class: 'chip' }, `{${v}}`))) : h('div', { class: 'faint' }, 'No variables. This prompt may be a recording.')));
     };
     mount(box, h('div', { class: 'stack' },
-      unreviewed && banner('warn', h('strong', null, 'Review the wording. '), 'The built-in Bangla prompts come from the prompt pack and must be checked by a native Bangla speaker before real customers hear them. Publish your own version of each prompt once reviewed.'),
+      picker && h('div', { class: 'row-wrap' }, picker, h('span', { class: 'faint' }, `Prompts customers hear when their language is ${langName}.`)),
+      unreviewed && banner('warn', h('strong', null, 'Review the wording. '), lang === 'bn' ? 'The built-in Bangla prompts come from the prompt pack and must be checked by a native Bangla speaker before real customers hear them. Publish your own version of each prompt once reviewed.' : `The built-in ${langName} wording is a draft written without a native speaker. Have it read by one, then record the review on the Languages tab. Publishing a new prompt withdraws an earlier review.`),
       ...lib.items.map(card)));
     const recordings = audio.items;
 
     function history(slot) {
       const rows = slot.versions.map((v) => h('tr', null, h('td', { class: 'num' }, `v${v.version}`), h('td', null, badge(v.status[0].toUpperCase() + v.status.slice(1), v.status === 'published' ? 'ok' : v.status === 'draft' ? 'warn' : 'plain'), v.mode === 'audio' && ' ', v.mode === 'audio' && badge('Recording', 'info')),
-        h('td', null, bangla(v.text), v.note && h('div', { class: 'faint' }, v.note)), h('td', { class: 'muted' }, formatDateTime(v.publishedAt ?? v.createdAt, tz)),
+        h('td', null, speech(v.text, lang), v.note && h('div', { class: 'faint' }, v.note)), h('td', { class: 'muted' }, formatDateTime(v.publishedAt ?? v.createdAt, tz)),
         h('td', { class: 'cell-actions' }, v.status === 'draft' && canManage && button({ label: 'Publish', size: 'sm', kind: 'primary', onClick: async (ev) => { await busy(ev.currentTarget, () => api.post(`${base}/voice/prompts/${v.id}/publish`, {})).then(() => { dialog.close(); toast({ title: 'Published', body: 'New calls use this version. Calls already in progress keep theirs.' }); show(); }).catch(fail('Could not publish')); } }))));
       const dialog = openModal({ title: `${slot.label} (${slot.code})`, description: 'All versions of this prompt, newest first.', wide: true, content: h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'Version'), h('th', null, 'Status'), h('th', null, 'Wording'), h('th', null, 'Date'), h('th', null, h('span', { class: 'sr-only' }, 'Actions')))), h('tbody', null, ...rows))), actions: [button({ label: 'Close', onClick: () => dialog.close() })] });
     }
 
     function editor(slot) {
-      const text = h('textarea', { class: 'input bn', lang: 'bn', rows: 4, name: 'text', 'aria-label': 'Prompt wording' }); text.value = slot.published.text;
+      const text = h('textarea', { class: lang === 'en' ? 'input' : 'input bn', lang: lang === 'en' ? 'en' : 'bn', rows: 4, name: 'text', 'aria-label': 'Prompt wording' }); text.value = slot.published.text;
       const mode = selectField({ label: 'How it is played', name: 'mode', value: 'tts', options: [{ value: 'tts', label: 'Spoken by text-to-speech' }, ...(slot.staticAudioAllowed ? [{ value: 'audio', label: 'Play a recording' }] : [])], hint: slot.staticAudioAllowed ? 'A recording must match the wording above, which stays as the text fallback.' : 'This prompt carries order details, so it is always spoken by text-to-speech.' });
       const rec = selectField({ label: 'Recording', name: 'audio', value: recordings[0]?.id ?? '', options: recordings.length ? recordings.map((r) => ({ value: r.id, label: `${r.name} (${(r.durationMs / 1000).toFixed(1)} s)` })) : [{ value: '', label: 'Upload a recording first' }] });
       const note = field({ label: 'Note (optional)', name: 'note', value: '', required: false, hint: 'What changed, for the history.' });
       const preview = h('div', { class: 'prompt-preview', 'aria-live': 'polite' }); const problems = h('div', { class: 'error', role: 'alert' });
       const chips = h('div', { class: 'chips' }, ...slot.variables.map((v) => h('button', { class: 'chip chip-btn', type: 'button', onClick: () => { const s = text.selectionStart; text.setRangeText(`{${v}}`, s, text.selectionEnd, 'end'); text.focus(); refresh(); } }, `{${v}}`)));
       let timer; const refresh = () => { clearTimeout(timer); timer = setTimeout(async () => {
-        try { const r = await api.post(`${base}/voice/preview`, { slot: slot.key, text: text.value || ' ' }); mount(preview, h('div', { class: 'faint' }, 'As spoken, with sample values'), h('div', null, bangla(r.text))); problems.textContent = r.problems.join(' '); } catch (e) { problems.textContent = e.message; }
+        try { const r = await api.post(`${base}/voice/preview`, { slot: slot.key, language: lang, text: text.value || ' ' }); mount(preview, h('div', { class: 'faint' }, 'As spoken, with sample values'), h('div', null, speech(r.text, lang))); problems.textContent = r.problems.join(' '); } catch (e) { problems.textContent = e.message; }
       }, 250); };
       text.addEventListener('input', refresh); refresh();
       const syncMode = () => { rec.el.classList.toggle('hidden', mode.select.value !== 'audio'); }; mode.select.addEventListener('change', syncMode); syncMode();
@@ -67,7 +76,7 @@ export async function voiceStudioPage(ctx, el, initialTab) {
         problems.textContent = '';
         try {
           await busy(btn, async () => {
-            const r = await api.post(`${base}/voice/prompts`, { slot: slot.key, text: text.value.trim(), mode: mode.select.value, ...(mode.select.value === 'audio' ? { audioAssetId: rec.select.value } : {}), ...(note.input.value.trim() ? { note: note.input.value.trim() } : {}) });
+            const r = await api.post(`${base}/voice/prompts`, { slot: slot.key, language: lang, text: text.value.trim(), mode: mode.select.value, ...(mode.select.value === 'audio' ? { audioAssetId: rec.select.value } : {}), ...(note.input.value.trim() ? { note: note.input.value.trim() } : {}) });
             if (publish) await api.post(`${base}/voice/prompts/${r.prompt.id}/publish`, {});
           });
           dialog.close(); toast({ title: publish ? 'New version published' : 'Draft saved' }); show();
@@ -75,7 +84,7 @@ export async function voiceStudioPage(ctx, el, initialTab) {
       }
       const draft = button({ label: 'Save as draft', onClick: (ev) => save(false, ev.currentTarget) });
       const pub = button({ label: 'Save and publish', kind: 'primary', onClick: (ev) => save(true, ev.currentTarget) });
-      const content = h('div', { class: 'stack' }, h('div', { class: 'field' }, h('label', null, 'Wording (Bangla)'), text, slot.variables.length > 0 && h('div', { class: 'hint' }, 'Click a variable to insert it:'), chips), mode.el, rec.el, note.el, preview, problems);
+      const content = h('div', { class: 'stack' }, h('div', { class: 'field' }, h('label', null, `Wording (${langName})`), text, slot.variables.length > 0 && h('div', { class: 'hint' }, 'Click a variable to insert it:'), chips), mode.el, rec.el, note.el, preview, problems);
       const dialog = openModal({ title: `New version of ${slot.label}`, description: `${slot.code}. Version ${slot.published.version + 1}. A draft is not used until it is published.`, content, actions: [button({ label: 'Cancel', onClick: () => dialog.close() }), draft, pub], wide: true });
     }
   }

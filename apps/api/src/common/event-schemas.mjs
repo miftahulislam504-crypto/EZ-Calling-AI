@@ -1,4 +1,4 @@
-import { EXTERNAL_ID_PATTERN, IDEMPOTENCY_KEY_PATTERN, INBOUND_EVENTS, SCHEMA_VERSIONS, v } from './platform.mjs';
+import { EXTERNAL_ID_PATTERN, IDEMPOTENCY_KEY_PATTERN, INBOUND_EVENTS, LANGUAGE_CODES, SCHEMA_VERSIONS, v } from './platform.mjs';
 
 // Event envelope and per-type payload validation (plan section 4.3). Objects are strict: fields the platform does not need are refused,
 // which keeps personal data to what a call requires (plan section 11.4).
@@ -7,7 +7,8 @@ const externalId = v.string({ min: 1, max: 100, pattern: EXTERNAL_ID_PATTERN, pa
 const currency = v.string({ min: 3, max: 3, pattern: /^[A-Za-z]{3}$/, patternMessage: 'must be a three-letter currency code such as BDT' });
 const amount = v.number({ min: 0, max: 1_000_000_000 });
 const itemSchema = v.object({ name: v.string({ min: 1, max: 200 }), quantity: v.integer({ min: 1, max: 10_000 }), sku: v.optional(v.string({ max: 64 })), unit_price: v.optional(amount) });
-const language = v.oneOf(['bn', 'en']);
+// Phase 8 part 4: any language of the catalog (Bangla, English and the regional varieties); a code the workspace has not enabled falls back when a call is made.
+const language = v.oneOf(LANGUAGE_CODES);
 
 // Optional consent the customer gave at checkout (plan section 4.4). Absent means: the order itself is the basis for the confirmation call.
 const consent = v.object({ transactional: v.optional(v.boolean()), promotional: v.optional(v.boolean()), source: v.optional(v.string({ min: 1, max: 64 })), text_version: v.optional(v.string({ min: 1, max: 32 })), recorded_at: v.optional(v.datetime()) });

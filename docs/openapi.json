@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "EZ Calling AI API",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "description": "Phase 2: authentication, workspaces, members, roles, audit log and operations (Phase 1), plus the integration layer: websites, API keys, signed webhooks, event ingestion, orders, delivery log and health. Routes tagged \"Integration API\" authenticate with an API key; all others use the dashboard session. Generated from the route table."
   },
   "servers": [
@@ -1490,6 +1490,39 @@
         }
       }
     },
+    "/api/v1/admin/cluster": {
+      "get": {
+        "summary": "Running instances and workers, shared state, queue and the problems that need attention",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "get_api_v1_admin_cluster",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "platform.cluster.read",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/v1/admin/emergency-stop": {
       "get": {
         "summary": "Global emergency stop state",
@@ -1668,6 +1701,584 @@
             "$ref": "#/components/responses/Error"
           },
           "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/marketplace/listings": {
+      "get": {
+        "summary": "Every listing",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "get_api_v1_admin_marketplace_listings",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "platform.marketplace.manage",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/marketplace/listings/{listingId}": {
+      "get": {
+        "summary": "One listing with all versions, reports and reviews",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "get_api_v1_admin_marketplace_listings_listingId",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "platform.marketplace.manage",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/marketplace/listings/{listingId}/delist": {
+      "post": {
+        "summary": "Delist a listing with a reason the publisher can read",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "post_api_v1_admin_marketplace_listings_listingId_delist",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.marketplace.manage",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/marketplace/listings/{listingId}/feature": {
+      "post": {
+        "summary": "Feature or unfeature a published listing",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "post_api_v1_admin_marketplace_listings_listingId_feature",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.marketplace.manage",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "featured": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "featured"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/marketplace/listings/{listingId}/restore": {
+      "post": {
+        "summary": "Restore a delisted or hidden listing",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "post_api_v1_admin_marketplace_listings_listingId_restore",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.marketplace.manage",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/marketplace/listings/{listingId}/versions/{versionId}/decision": {
+      "post": {
+        "summary": "Approve or reject a version",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "post_api_v1_admin_marketplace_listings_listingId_versions_versionId_decision",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.marketplace.manage",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "versionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "approve",
+                      "reject"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "decision"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/marketplace/queue": {
+      "get": {
+        "summary": "Versions waiting for review, listings hidden by reports and the number of open reports",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "get_api_v1_admin_marketplace_queue",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "platform.marketplace.manage",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/marketplace/reports": {
+      "get": {
+        "summary": "Reports from workspaces",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "get_api_v1_admin_marketplace_reports",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "platform.marketplace.manage",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/marketplace/reports/{reportId}/resolve": {
+      "post": {
+        "summary": "Dismiss a report or act on it, optionally delisting the listing",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "post_api_v1_admin_marketplace_reports_reportId_resolve",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.marketplace.manage",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "resolution": {
+                    "type": "string",
+                    "enum": [
+                      "dismissed",
+                      "actioned"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "delist": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "resolution"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/marketplace/reviews/{reviewId}/hide": {
+      "post": {
+        "summary": "Hide a review",
+        "tags": [
+          "Platform administration"
+        ],
+        "operationId": "post_api_v1_admin_marketplace_reviews_reviewId_hide",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "platform.marketplace.manage",
+        "x-roles": [
+          "platform_super_admin"
+        ],
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
@@ -13420,6 +14031,2029 @@
         }
       }
     },
+    "/api/v1/businesses/{businessId}/insights/agents": {
+      "get": {
+        "summary": "Agent resolution metrics: transfers taken, how calls were closed, calls still without an outcome",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_agents",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "contactcenter.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "supervisor"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/anomalies": {
+      "get": {
+        "summary": "Unusual call failure, answer, cost and spend readings",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_anomalies",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/anomalies/{anomalyId}/acknowledge": {
+      "post": {
+        "summary": "Acknowledge an anomaly: someone is looking",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_insights_anomalies_anomalyId_acknowledge",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "anomalyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/anomalies/{anomalyId}/resolve": {
+      "post": {
+        "summary": "Close an anomaly",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_insights_anomalies_anomalyId_resolve",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "anomalyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/anomalies/scan": {
+      "post": {
+        "summary": "Run an anomaly scan now",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_insights_anomalies_scan",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "test",
+                      "live"
+                    ]
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/contact-time": {
+      "get": {
+        "summary": "Answer and confirmation rates by weekday and hour, within the allowed hours",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_contact_time",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/experiments": {
+      "get": {
+        "summary": "Voice script experiments with their results",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_experiments",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create an experiment that compares two versions of one prompt",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_insights_experiments",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "test",
+                      "live"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "slot": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "bn"
+                    ]
+                  },
+                  "campaignId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "controlScriptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "challengerScriptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "splitPercent": {
+                    "type": "integer"
+                  },
+                  "targetPerArm": {
+                    "type": "integer"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "environment",
+                  "name",
+                  "slot",
+                  "challengerScriptId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/experiments/{experimentId}": {
+      "get": {
+        "summary": "One experiment with its results",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_experiments_experimentId",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "experimentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete an experiment that is not running",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "delete_api_v1_businesses_businessId_insights_experiments_experimentId",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "experimentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/experiments/{experimentId}/conclude": {
+      "post": {
+        "summary": "End an experiment and record which version is better, or neither",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_insights_experiments_experimentId_conclude",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "experimentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "winner": {
+                    "type": "string",
+                    "enum": [
+                      "control",
+                      "challenger",
+                      "none"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "winner"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/experiments/{experimentId}/pause": {
+      "post": {
+        "summary": "Pause an experiment: new calls use the published wording",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_insights_experiments_experimentId_pause",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "experimentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/experiments/{experimentId}/promote": {
+      "post": {
+        "summary": "Publish the winning new version through Voice Studio",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_insights_experiments_experimentId_promote",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "experimentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/experiments/{experimentId}/start": {
+      "post": {
+        "summary": "Start or resume an experiment",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_insights_experiments_experimentId_start",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "experimentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/forecast": {
+      "get": {
+        "summary": "Call volume, line capacity and spend for the next days",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_forecast",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/funnel": {
+      "get": {
+        "summary": "Order confirmation funnel from order received to confirmed, with where orders drop out",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_funnel",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/overview": {
+      "get": {
+        "summary": "The front page of the insight views: funnel, return on calling, anomalies, experiments and forecast warnings",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_overview",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/product-groups": {
+      "get": {
+        "summary": "Product groups used to cut results by category",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_product_groups",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a product group from rules on item SKU or name",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_insights_product_groups",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "enum": [
+                            "sku",
+                            "name"
+                          ]
+                        },
+                        "op": {
+                          "type": "string",
+                          "enum": [
+                            "starts_with",
+                            "contains",
+                            "equals"
+                          ]
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "op",
+                        "value"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "rules"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/product-groups/{groupId}": {
+      "patch": {
+        "summary": "Rename a product group or change its rules",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "patch_api_v1_businesses_businessId_insights_product_groups_groupId",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "enum": [
+                            "sku",
+                            "name"
+                          ]
+                        },
+                        "op": {
+                          "type": "string",
+                          "enum": [
+                            "starts_with",
+                            "contains",
+                            "equals"
+                          ]
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "op",
+                        "value"
+                      ]
+                    }
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove a product group",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "delete_api_v1_businesses_businessId_insights_product_groups_groupId",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/products": {
+      "get": {
+        "summary": "Call outcomes by product and by product group",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_products",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/recommendations": {
+      "get": {
+        "summary": "Advice on best time to call, retry gap and number of attempts, built after the contact policy. Nothing is applied",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_recommendations",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "segmentId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/retries": {
+      "get": {
+        "summary": "Retry effectiveness: what each attempt number and each retry gap adds, and what it costs",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_retries",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/roi": {
+      "get": {
+        "summary": "Confirmed order value against calling cost, only where the revenue data can be trusted",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_roi",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/segments": {
+      "get": {
+        "summary": "Performance of every saved customer segment against the whole",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_segments",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/settings": {
+      "get": {
+        "summary": "Anomaly sensitivity and the minimum data advice needs",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_settings",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "summary": "Change anomaly sensitivity and the minimum data advice needs",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "put_api_v1_businesses_businessId_insights_settings",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "insights.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "sensitivity": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "normal",
+                      "high"
+                    ]
+                  },
+                  "anomalyScanEnabled": {
+                    "type": "boolean"
+                  },
+                  "notifyOnAnomaly": {
+                    "type": "boolean"
+                  },
+                  "minSampleBestTime": {
+                    "type": "integer"
+                  },
+                  "minSampleRetryGap": {
+                    "type": "integer"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/insights/workflow-comparison": {
+      "get": {
+        "summary": "Two workflows side by side with a significance test",
+        "tags": [
+          "Insights"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_insights_workflow_comparison",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "analytics.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "supervisor",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "a",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "b",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/v1/businesses/{businessId}/integrations/catalog": {
       "get": {
         "summary": "Event catalog, scopes and signature specification",
@@ -13747,6 +16381,603 @@
         }
       }
     },
+    "/api/v1/businesses/{businessId}/languages": {
+      "get": {
+        "summary": "Languages of the workspace: which are enabled, the default, and the review state of each regional variety",
+        "tags": [
+          "Languages"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_languages",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "voice.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/languages/{code}/disable": {
+      "post": {
+        "summary": "Disable a language. Customers who speak it fall back along its chain",
+        "tags": [
+          "Languages"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_languages_code_disable",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "languages.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Identifier as used by your system"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/languages/{code}/enable": {
+      "post": {
+        "summary": "Enable a language. Its built-in prompt wording is added to Voice Studio",
+        "tags": [
+          "Languages"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_languages_code_enable",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "languages.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Identifier as used by your system"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/languages/{code}/preview": {
+      "get": {
+        "summary": "The fixed prompts of a language as a call would speak them, with an example order",
+        "tags": [
+          "Languages"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_languages_code_preview",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "voice.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Identifier as used by your system"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/languages/{code}/review": {
+      "post": {
+        "summary": "Record that a named native speaker has read the wording of a regional variety",
+        "tags": [
+          "Languages"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_languages_code_review",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "languages.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Identifier as used by your system"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reviewerName": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "confirmed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "reviewerName",
+                  "confirmed"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Withdraw the recorded review of a regional variety",
+        "tags": [
+          "Languages"
+        ],
+        "operationId": "delete_api_v1_businesses_businessId_languages_code_review",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "languages.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Identifier as used by your system"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/languages/coverage": {
+      "get": {
+        "summary": "Spoken boxes of workflows that have no wording in an enabled language",
+        "tags": [
+          "Languages"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_languages_coverage",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "workflows.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/languages/default": {
+      "put": {
+        "summary": "Choose the default language of the workspace",
+        "tags": [
+          "Languages"
+        ],
+        "operationId": "put_api_v1_businesses_businessId_languages_default",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "languages.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "bn",
+                      "en",
+                      "syl",
+                      "ctg",
+                      "rkt"
+                    ]
+                  }
+                },
+                "required": [
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/languages/explain": {
+      "get": {
+        "summary": "Which language a call to a customer who speaks the given language would use, in test and in live",
+        "tags": [
+          "Languages"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_languages_explain",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "voice.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/languages/settings": {
+      "put": {
+        "summary": "Choose whether calls follow the language of the customer",
+        "tags": [
+          "Languages"
+        ],
+        "operationId": "put_api_v1_businesses_businessId_languages_settings",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "languages.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "useCustomerLanguage": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "useCustomerLanguage"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/v1/businesses/{businessId}/leave": {
       "post": {
         "summary": "Leave the workspace",
@@ -13771,6 +17002,1324 @@
           "supervisor",
           "agent",
           "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace": {
+      "get": {
+        "summary": "Browse the marketplace: official and community workflows and voice script packs",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_marketplace",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "workflows.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "publisher",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/check": {
+      "post": {
+        "summary": "Check what would be shared without sharing it: private data found and settings that would be removed",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_marketplace_check",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "marketplace.publish",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "workflow",
+                      "script_pack"
+                    ]
+                  },
+                  "workflowId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "bn",
+                      "en",
+                      "syl",
+                      "ctg",
+                      "rkt"
+                    ]
+                  },
+                  "parameters": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "integer",
+                            "text"
+                          ]
+                        },
+                        "nodeId": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "min": {
+                          "type": "integer"
+                        },
+                        "max": {
+                          "type": "integer"
+                        },
+                        "nodeLabel": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "type",
+                        "nodeId",
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/installs": {
+      "get": {
+        "summary": "What this workspace installed from the marketplace, with updates available",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_marketplace_installs",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "workflows.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/installs/{installId}/update": {
+      "post": {
+        "summary": "Install the newest version next to the earlier copy. The earlier copy is not changed",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_marketplace_installs_installId_update",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "workflows.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "installId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "test",
+                      "live"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "parameters": {
+                    "type": "object"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/listings": {
+      "post": {
+        "summary": "Share a published workflow or a language of Voice Studio prompts",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_marketplace_listings",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "marketplace.publish",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "workflow",
+                      "script_pack"
+                    ]
+                  },
+                  "workflowId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "bn",
+                      "en",
+                      "syl",
+                      "ctg",
+                      "rkt"
+                    ]
+                  },
+                  "parameters": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "integer",
+                            "text"
+                          ]
+                        },
+                        "nodeId": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "min": {
+                          "type": "integer"
+                        },
+                        "max": {
+                          "type": "integer"
+                        },
+                        "nodeLabel": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "type",
+                        "nodeId",
+                        "path"
+                      ]
+                    }
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "order_confirmation",
+                      "delivery",
+                      "payments",
+                      "appointments",
+                      "feedback",
+                      "support",
+                      "marketing",
+                      "voice_scripts",
+                      "other"
+                    ]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "changelog": {
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "unlisted"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title",
+                  "summary",
+                  "category",
+                  "tags"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/listings/{listingId}": {
+      "get": {
+        "summary": "One listing: wording, requirements, versions, your installs and review",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_marketplace_listings_listingId",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "workflows.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "shareCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/listings/{listingId}/delist": {
+      "post": {
+        "summary": "Take your listing out of the marketplace. Existing installs are not affected",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_marketplace_listings_listingId_delist",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "marketplace.publish",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/listings/{listingId}/install": {
+      "post": {
+        "summary": "Install a listing as a draft workflow or draft prompt versions",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_marketplace_listings_listingId_install",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "workflows.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "test",
+                      "live"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "versionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "shareCode": {
+                    "type": "string"
+                  },
+                  "parameters": {
+                    "type": "object"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/listings/{listingId}/relist": {
+      "post": {
+        "summary": "Put your delisted listing back",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_marketplace_listings_listingId_relist",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "marketplace.publish",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/listings/{listingId}/report": {
+      "post": {
+        "summary": "Report a listing to the platform team",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_marketplace_listings_listingId_report",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "workflows.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "misleading",
+                      "unsafe_wording",
+                      "private_data",
+                      "spam",
+                      "broken",
+                      "other"
+                    ]
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/listings/{listingId}/review": {
+      "put": {
+        "summary": "Rate and review a listing you installed",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "put_api_v1_businesses_businessId_marketplace_listings_listingId_review",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "workflows.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "rating": {
+                    "type": "integer"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rating"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove your review",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "delete_api_v1_businesses_businessId_marketplace_listings_listingId_review",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "workflows.manage",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/listings/{listingId}/reviews": {
+      "get": {
+        "summary": "Reviews of a listing",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_marketplace_listings_listingId_reviews",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "workflows.read",
+        "x-roles": [
+          "business_owner",
+          "business_admin",
+          "campaign_manager",
+          "analyst"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "shareCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/listings/{listingId}/versions": {
+      "post": {
+        "summary": "Share a new version of your listing",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "post_api_v1_businesses_businessId_marketplace_listings_listingId_versions",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "csrfToken": []
+          }
+        ],
+        "x-required-permission": "marketplace.publish",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "workflowId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "bn",
+                      "en",
+                      "syl",
+                      "ctg",
+                      "rkt"
+                    ]
+                  },
+                  "changelog": {
+                    "type": "string"
+                  },
+                  "parameters": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "integer",
+                            "text"
+                          ]
+                        },
+                        "nodeId": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "min": {
+                          "type": "integer"
+                        },
+                        "max": {
+                          "type": "integer"
+                        },
+                        "nodeLabel": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "type",
+                        "nodeId",
+                        "path"
+                      ]
+                    }
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{businessId}/marketplace/mine": {
+      "get": {
+        "summary": "Listings this workspace shares",
+        "tags": [
+          "Marketplace"
+        ],
+        "operationId": "get_api_v1_businesses_businessId_marketplace_mine",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-required-permission": "marketplace.publish",
+        "x-roles": [
+          "business_owner",
+          "business_admin"
         ],
         "parameters": [
           {
@@ -19182,6 +23731,16 @@
                       "fallback"
                     ]
                   },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "bn",
+                      "en",
+                      "syl",
+                      "ctg",
+                      "rkt"
+                    ]
+                  },
                   "text": {
                     "type": "string"
                   }
@@ -19240,6 +23799,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -19250,6 +23817,9 @@
             "$ref": "#/components/responses/Error"
           },
           "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
@@ -19312,6 +23882,16 @@
                       "no_input",
                       "goodbye",
                       "fallback"
+                    ]
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "bn",
+                      "en",
+                      "syl",
+                      "ctg",
+                      "rkt"
                     ]
                   },
                   "text": {
@@ -23055,7 +27635,10 @@
                         "type": "string",
                         "enum": [
                           "bn",
-                          "en"
+                          "en",
+                          "syl",
+                          "ctg",
+                          "rkt"
                         ]
                       },
                       "consent": {
@@ -23208,7 +27791,10 @@
                         "type": "string",
                         "enum": [
                           "bn",
-                          "en"
+                          "en",
+                          "syl",
+                          "ctg",
+                          "rkt"
                         ]
                       },
                       "consent": {
@@ -23529,6 +28115,25 @@
           "Public"
         ],
         "operationId": "get_api_v1_public_plans",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/public/sdks": {
+      "get": {
+        "summary": "The public API SDKs: languages, versions, installation and what they do",
+        "tags": [
+          "Public"
+        ],
+        "operationId": "get_api_v1_public_sdks",
         "security": [],
         "parameters": [],
         "responses": {
@@ -23914,7 +28519,8 @@
                   "RATE_LIMITED",
                   "LOGIN_LOCKED",
                   "INTERNAL",
-                  "SERVICE_UNAVAILABLE"
+                  "SERVICE_UNAVAILABLE",
+                  "OVERLOADED"
                 ]
               },
               "message": {

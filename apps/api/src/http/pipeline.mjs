@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import { AppError, bindContext, resolveCorrelationId, runWithContext, toErrorEnvelope, validate } from '../common/platform.mjs';
 import { parseCookies, serializeCookie } from './cookies.mjs';
-import { createRateLimiter } from './rate-limiter.mjs';
+import { createSharedRateLimiter } from './rate-limiter.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -68,12 +68,13 @@ function send(res, response, config) {
 /** Build the request handler: correlation id, headers, CORS, rate limit, CSRF, authentication, validation, tenant guard, handler, error envelope. */
 export function createRequestHandler(core, router) {
   const { config, logger, metrics, errors, services, clock } = core;
-  const limiter = createRateLimiter({ clock });
+  const limiter = createSharedRateLimiter({ coordinator: core.coordinator });
   core.limiter = limiter;
   const requests = metrics.counter('http_requests_total', 'HTTP requests', ['method', 'route', 'status']);
   const duration = metrics.histogram('http_request_duration_seconds', 'HTTP request duration in seconds', ['method', 'route']);
   const inflightGauge = metrics.gauge('http_requests_in_flight', 'Requests currently being handled');
   const rejected = metrics.counter('rate_limit_rejections_total', 'Requests rejected by the rate limiter', ['bucket']);
+  const shed = metrics.counter('http_requests_shed_total', 'Requests refused because this instance was handling too many at once');
   const allowedOrigins = new Set(config.allowedOrigins);
   let inflight = 0;
 
@@ -112,9 +113,16 @@ export function createRequestHandler(core, router) {
         if (!route) throw new AppError(methodNotAllowed ? 'METHOD_NOT_ALLOWED' : 'NOT_FOUND');
         routeLabel = route.fullPath;
 
+        // Load shedding: past the limit this instance answers 503 at once instead of queueing work it cannot finish. Health checks and metrics always get through.
+        const probe = routeLabel.startsWith('/health') || routeLabel === '/metrics';
+        if (!probe && config.http.maxInFlight > 0 && inflight > config.http.maxInFlight) {
+          shed.inc();
+          throw new AppError('OVERLOADED', undefined, { headers: { 'retry-after': '1' }, details: { retryAfterSeconds: 1 } });
+        }
+
         const bucket = route.rateLimit === 'auth' ? 'auth' : route.rateLimit === 'apikey' ? 'apikey' : 'default';
         const bucketLimit = { auth: config.rateLimit.authPerMinute, apikey: config.integrations.keyIpRateLimitPerMinute, default: config.rateLimit.perMinute }[bucket];
-        const rl = limiter.check(`${bucket}:${ip}`, bucketLimit);
+        const rl = await limiter.check(`${bucket}:${ip}`, bucketLimit);
         res.setHeader('ratelimit-limit', String(rl.limit));
         res.setHeader('ratelimit-remaining', String(rl.remaining));
         if (!rl.allowed) {

@@ -1,15 +1,16 @@
-import { AUDIO_LIMITS, PROMPT_SLOT_KEYS, VOICE_VARIABLES, v } from '../../common/platform.mjs';
+import { AUDIO_LIMITS, LANGUAGE_CODES, PROMPT_SLOT_KEYS, VOICE_VARIABLES, v } from '../../common/platform.mjs';
 
 export function voiceStudioRoutes({ services }) {
   const { voiceStudio } = services;
   return [
     {
       method: 'GET', path: '/businesses/:businessId/voice/prompts', summary: 'Prompt library with versions', tags: ['Voice Studio'], permission: 'voice.read',
-      async handler({ tenant }) { return { body: { items: await voiceStudio.list(tenant.businessId), variables: VOICE_VARIABLES, limits: AUDIO_LIMITS } }; },
+      query: v.object({ language: v.optional(v.oneOf(LANGUAGE_CODES)) }),
+      async handler({ tenant, query }) { const language = query.language ?? 'bn'; services.languages.requireEnabled(tenant.businessId, language); return { body: { language, items: await voiceStudio.list(tenant.businessId, language), variables: VOICE_VARIABLES, limits: AUDIO_LIMITS } }; },
     },
     {
       method: 'POST', path: '/businesses/:businessId/voice/prompts', summary: 'Create a new draft version of a prompt', tags: ['Voice Studio'], permission: 'voice.manage',
-      body: v.object({ slot: v.oneOf(PROMPT_SLOT_KEYS), text: v.string({ min: 3, max: 1000 }), mode: v.optional(v.oneOf(['tts', 'audio'])), audioAssetId: v.optional(v.uuid()), note: v.optional(v.string({ max: 200 })) }),
+      body: v.object({ slot: v.oneOf(PROMPT_SLOT_KEYS), language: v.optional(v.oneOf(LANGUAGE_CODES)), text: v.string({ min: 3, max: 1000 }), mode: v.optional(v.oneOf(['tts', 'audio'])), audioAssetId: v.optional(v.uuid()), note: v.optional(v.string({ max: 200 })) }),
       async handler({ auth, tenant, body }) { return { status: 201, body: { prompt: await voiceStudio.createVersion({ businessId: tenant.businessId, actorUser: auth.user, ...body }) } }; },
     },
     {
@@ -18,7 +19,7 @@ export function voiceStudioRoutes({ services }) {
     },
     {
       method: 'POST', path: '/businesses/:businessId/voice/preview', summary: 'Render a prompt with sample values, as the customer would hear it spoken', tags: ['Voice Studio'], permission: 'voice.read',
-      body: v.object({ slot: v.oneOf(PROMPT_SLOT_KEYS), text: v.string({ min: 1, max: 1000 }) }),
+      body: v.object({ slot: v.oneOf(PROMPT_SLOT_KEYS), language: v.optional(v.oneOf(LANGUAGE_CODES)), text: v.string({ min: 1, max: 1000 }) }),
       async handler({ tenant, body }) { return { body: voiceStudio.preview({ businessId: tenant.businessId, ...body }) }; },
     },
     {

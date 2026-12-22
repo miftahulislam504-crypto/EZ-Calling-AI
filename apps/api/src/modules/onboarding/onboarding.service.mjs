@@ -124,6 +124,7 @@ export function createOnboardingService(core) {
       await services.mail.send({ to: config.saas.supportEmail, kind: 'verification_submitted', businessId, subject: `Verification request: ${businessName(businessId)}`, body: `${businessName(businessId)} submitted a business verification request with ${stored.length} document(s). Review it in Platform administration.` });
       return publicVerification(row);
     },
+    /** @param {any} [options] */
     queue: ({ status } = {}) => verifications.find((r) => !status || r.status === status).sort((a, b) => a.submitted_at.localeCompare(b.submitted_at)).map((r) => publicVerification(r, { internal: true })),
     getForReview: (id) => { const r = verifications.get(id); return r ? publicVerification(r, { internal: true }) : null; },
     async documentForReview({ verificationId, documentId, actor }) {
@@ -188,6 +189,7 @@ export function createOnboardingService(core) {
         return { removed: true };
       });
     },
+    /** @param {any} [options] */
     callerIdQueue: ({ status } = {}) => callerIds.find((c) => !status || c.status === status).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((c) => publicCallerId(c, { internal: true })),
     async decideCallerId({ id, decision, note, actor }) {
       if (!['approved', 'rejected', 'revoked'].includes(decision)) throw new AppError('VALIDATION_FAILED', undefined, { details: [{ path: 'decision', message: 'must be approved, rejected or revoked' }] });

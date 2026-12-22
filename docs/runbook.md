@@ -178,3 +178,55 @@ Integrations, Connectors. Each connector card shows the last 24 hours; "Problems
 - **Deliveries stopped (dead)**: the other system kept failing. Fix it, then Send again on the Deliveries tab. A circuit-open banner means sending waits until the circuit closes; waiting deliveries go out afterwards.
 - **Emergency**: pausing a connector stops new sends and makes receiving answer 503. The global emergency stop of Phase 4 does not stop connectors (they place no calls); pause or archive them directly.
 - **Privacy requests**: erasing a customer blanks stored request bodies that mention their number. Retention blanks old bodies with the event payload period.
+
+## Phase 8 part 3: insights, experiments and anomalies
+
+Analytics, Insights. Open it first thing in the morning: the Overview lists what needs attention.
+
+- **An anomaly notice arrives** (bell, and the staff email copy if it is switched on): open Anomalies. The row says what is unusual, where (the whole workspace or one provider account), the reading now, the usual reading at this time of day and how many calls it rests on. Network failure or refusal on one account: look at Providers, pause that route if it keeps rising (D8-02 failover still applies), and tell the provider. Cost per call or spend high with normal calls: compare the provider invoice and the rate card on the account. Answer rate low everywhere: check the caller ID and whether it is a public holiday. Press Acknowledge when someone is looking and Close with a note when done. A reading also closes by itself after two clean scans.
+- **Too many notices, or none**: Setup, sensitivity. High notices smaller changes. Scanning and notices can be switched off separately. A new workspace raises nothing until it has about two weeks of history.
+- **An experiment paused by itself**: the new wording confirmed clearly fewer orders. Read the results, then either Conclude with the current wording kept, or edit the wording in Voice Studio and create a new experiment. Pausing or concluding returns all new calls to the published wording at once.
+- **An experiment is ready**: both wordings reached the planned answered calls. Read the difference and its range. Conclude records the decision; the separate Publish button makes the new wording live for everyone.
+- **A forecast warning**: the next days may need more lines than the limit, or may pass the daily budget. Raise the account's concurrency limit with the provider and in Providers, move work to another day, or raise the budget in Contact policy. It is an estimate with a band.
+- **Return on calling says "not shown"**: the reasons are listed. Usually orders arrive without an amount or in more than one currency; fix the website's event data.
+- **Advice looks odd**: check the number of calls it rests on and its confidence label. Advice never changes a setting; ignore it freely.
+- **The scan job**: `insights.scan` runs every ten minutes in the ops worker. If anomalies stop appearing, check that the ops worker is up and that Setup has scanning on. "Scan now" runs it for one workspace.
+
+## Phase 8 part 4: marketplace and languages
+
+- **A listing waits in the review queue** (Platform, Marketplace): open Read the wording, read every line in every language, look at what was removed and, for a new version, what changed. Approve, or Reject with a reason the publisher will read. A version with private data cannot be approved.
+- **Reports arrive**: Platform, Marketplace, Reports. A listing with reports from three workspaces is hidden until you act. Dismiss, or Act on it (this delists, with a reason). Restore from All listings.
+- **Delisting never touches installs.** Workspaces keep their copies. Official listings are changed by a release, not by hand.
+- **A template changed in a release**: the start-up seeding adds a new version to its listing; workspaces see "Update available" and install it next to their copy.
+- **Turning a regional language on for live calls**: Languages tab, turn it on, give the Prompts tab and `docs/phase-8/language-review.md` to a native speaker, then Record a review with their name. Publishing a prompt in that language withdraws the review; record it again after the speaker has read the change. Until then live calls fall back to Bangla and test calls use the language.
+- **A customer in a language that is off** is called in the next language of its chain (Bangla for every regional variety). The panel "Which language would a call use?" shows test and live for any language.
+- **SDK problem reports**: ask for the SDK version, the correlation id of the failing call (every error carries it) and the idempotency key.
+- **Regenerating the language review sheet** after any wording change: `npm run languages:review-sheet` (a test fails when the sheet and the code differ; the review record is kept).
+
+## Several instances (Phase 8 part 5)
+
+Look first at Platform, Cluster in the dashboard. Failure behaviour is listed in `docs/phase-8/high-availability-and-scale.md`.
+
+**Rolling update**
+
+1. Take a backup and check that the migration gate passed. Apply migrations first; they only add.
+2. Replace one API instance at a time. On a stop signal it reports not ready, waits, finishes its requests and leaves the list.
+3. Wait until the new one reports on the Cluster screen and `/health/ready` answers 200 before the next.
+4. Replace the workers one at a time. A call claimed by a stopped worker returns to the queue when its claim expires.
+5. "Mixed versions" on the Cluster screen is normal during the rollout and a problem afterwards.
+
+**Alert SharedStateDegraded (Redis unreachable)**
+
+1. Check Redis and the network. Sign-in and the API keep working, and sign-in lockouts are unaffected; delayed calls and webhooks wait.
+2. Request limits are shared out between the instances; a busy client may be refused a little early.
+3. After recovery the flag clears within the probe time. Check the failure queue and the queue age.
+
+**Database failover**
+
+1. Press the global emergency stop if calls are running and the standby may be behind.
+2. Promote the standby, point `DATABASE_URL` at it, restart the instances one by one.
+3. Run reconciliation before lifting the stop, so no call is dialed twice.
+
+This has not been rehearsed: the PostgreSQL store is not built yet.
+
+**Alert RequestsShed**: add an API instance, then look for a slow database or provider. Raising `MAX_IN_FLIGHT` hides the problem rather than solving it.

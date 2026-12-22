@@ -101,3 +101,49 @@ await fetch('https://YOUR-HOST/api/v1/events', {
   },
   body, // send exactly the string that was signed
 });`;
+
+// Phase 8 part 4: using the SDKs (sdks/node, sdks/python, sdks/php in the project)
+export const SDK_NODE = `import { Client, constructWebhookEvent } from '@ez-calling-ai/sdk';
+
+const client = new Client({ apiKey: process.env.EZ_CALLING_API_KEY, baseUrl: 'https://your-deployment.example' });
+
+await client.orders.create({
+  order_id: 'ORD-10001',
+  customer: { name: 'Rahim Uddin', phone: '+8801712345678', language: 'bn' },
+  items: [{ name: 'Product A', quantity: 2 }],
+  total_amount: 1200, currency: 'BDT',
+});
+
+// in your webhook handler, with the raw body:
+const event = constructWebhookEvent({ payload: rawBody, header: req.headers['x-vap-signature'], secret: process.env.EZ_CALLING_WEBHOOK_SECRET });`;
+export const SDK_PYTHON = `import os
+from ez_calling_ai import Client, construct_webhook_event
+
+client = Client(api_key=os.environ["EZ_CALLING_API_KEY"], base_url="https://your-deployment.example")
+
+client.orders.create({
+    "order_id": "ORD-10001",
+    "customer": {"name": "Rahim Uddin", "phone": "+8801712345678", "language": "bn"},
+    "items": [{"name": "Product A", "quantity": 2}],
+    "total_amount": 1200, "currency": "BDT",
+})
+
+# in your webhook handler, with the raw body bytes:
+event = construct_webhook_event(raw_body, request.headers["x-vap-signature"], secret=os.environ["EZ_CALLING_WEBHOOK_SECRET"])`;
+export const SDK_PHP = `<?php
+require 'vendor/autoload.php';
+
+use EzCalling\\Client;
+use EzCalling\\Webhook;
+
+$client = new Client(['apiKey' => getenv('EZ_CALLING_API_KEY'), 'baseUrl' => 'https://your-deployment.example']);
+
+$client->createOrder([
+    'order_id' => 'ORD-10001',
+    'customer' => ['name' => 'Rahim Uddin', 'phone' => '+8801712345678', 'language' => 'bn'],
+    'items' => [['name' => 'Product A', 'quantity' => 2]],
+    'total_amount' => 1200, 'currency' => 'BDT',
+]);
+
+// in your webhook handler, with the raw body:
+$event = Webhook::constructEvent(file_get_contents('php://input'), $_SERVER['HTTP_X_VAP_SIGNATURE'] ?? null, [getenv('EZ_CALLING_WEBHOOK_SECRET')]);`;

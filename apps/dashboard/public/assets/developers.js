@@ -1,7 +1,7 @@
 // Developer portal: how a website connects. The endpoint reference is built from the live API description, so it cannot drift from the API.
 import { h } from './lib/h.js';
 import { OUTBOUND_EVENTS, OUTBOUND_SAMPLES } from '/shared/contracts/index.mjs';
-import { VERIFY_NODE, VERIFY_PYTHON, VERIFY_PHP, SEND_ORDER_CURL } from './lib/snippets.js';
+import { VERIFY_NODE, VERIFY_PYTHON, VERIFY_PHP, SEND_ORDER_CURL, SDK_NODE, SDK_PYTHON, SDK_PHP } from './lib/snippets.js';
 
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -50,11 +50,11 @@ function tryIt(spec) {
 }
 
 async function build() {
-  const [spec, log, plans] = await Promise.all([get('/public/openapi.json'), get('/public/changelog'), get('/public/plans')]);
+  const [spec, log, plans, sdks] = await Promise.all([get('/public/openapi.json'), get('/public/changelog'), get('/public/plans'), get('/public/sdks')]);
   const apiPaths = Object.entries(spec.paths).flatMap(([path, ops]) => Object.entries(ops).filter(([, o]) => o.authentication?.startsWith('API key')).map(([method, op]) => [path, method, op]));
   const publicPaths = Object.entries(spec.paths).flatMap(([path, ops]) => Object.entries(ops).filter(([, o]) => o.authentication === 'None').map(([method, op]) => [path, method, op]));
   const sections = [
-    ['start', 'Quickstart'], ['auth', 'Authentication'], ['api', 'Endpoints'], ['webhooks', 'Webhook events'], ['signing', 'Verify signatures'], ['errors', 'Errors'], ['try', 'Try it'], ['changelog', 'Changelog'], ['plans', 'Plans and limits'],
+    ['start', 'Quickstart'], ['auth', 'Authentication'], ['api', 'Endpoints'], ['webhooks', 'Webhook events'], ['signing', 'Verify signatures'], ['sdks', 'SDKs'], ['errors', 'Errors'], ['try', 'Try it'], ['changelog', 'Changelog'], ['plans', 'Plans and limits'],
   ];
   nav.replaceChildren(h('strong', { class: 'faint' }, 'Developer portal'), ...sections.map(([id, label]) => h('a', { href: `#${id}` }, label)), h('a', { href: '/status.html' }, 'Platform status'), h('a', { href: '/' }, 'Open the dashboard'));
   main.replaceChildren(
@@ -66,6 +66,11 @@ async function build() {
       h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'Event'), h('th', null, 'Meaning'))), h('tbody', null, ...Object.entries(OUTBOUND_EVENTS).map(([k, d]) => h('tr', null, h('td', null, h('code', null, k)), h('td', null, d))))),
       h('h3', null, 'Sample payload'), code(JSON.stringify({ id: 'evt_sample', type: 'call.completed', created_at: '2026-11-22T11:01:00Z', data: OUTBOUND_SAMPLES['call.completed'] }, null, 2))),
     section('signing', 'Verify signatures', h('p', null, 'Every webhook carries a timestamped HMAC signature. Reject anything older than five minutes or with a signature that does not match the raw request body.'), snippetTabs([['Node.js', VERIFY_NODE], ['Python', VERIFY_PYTHON], ['PHP', VERIFY_PHP]])),
+    section('sdks', 'SDKs', h('p', null, sdks.note),
+      h('table', { class: 'table' }, h('thead', null, h('tr', null, ...['Language', 'Package', 'Version', 'Needs', 'Install', 'Run against the platform'].map((c) => h('th', null, c)))), h('tbody', null, ...sdks.items.map((x) => h('tr', { 'data-testid': `sdk-${x.id}` }, h('td', null, h('strong', null, x.name)), h('td', null, h('code', null, x.packageName)), h('td', null, x.version), h('td', null, x.requires), h('td', null, h('code', null, x.install)), h('td', null, x.tested ? 'Yes, in the project tests' : 'Not yet')))),
+      ),
+      h('h3', null, 'What every SDK does'), h('ul', { class: 'plan-list' }, ...sdks.features.map((f) => h('li', null, f))), h('h3', null, 'Example'), snippetTabs([['Node.js', SDK_NODE], ['Python', SDK_PYTHON], ['PHP', SDK_PHP]]),
+      h('h3', null, 'Versioning of the SDKs'), h('ul', { class: 'plan-list' }, ...sdks.policy.map((p) => h('li', null, p)))),
     section('errors', 'Errors', h('p', null, 'Errors share one shape: ', h('code', null, '{ "error": { "code", "message", "correlationId", "details" } }'), '. Quote the correlation id when you contact support. A 429 answer carries a Retry-After header.'),
       h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'Code'), h('th', null, 'Status'), h('th', null, 'Meaning'))), h('tbody', null, ...Object.entries(spec.errors).map(([c, e]) => h('tr', null, h('td', null, h('code', null, c)), h('td', null, String(e.status)), h('td', null, e.title)))))),
     section('try', 'Try it', tryIt(spec)),

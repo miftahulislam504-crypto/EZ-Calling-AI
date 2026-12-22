@@ -1,13 +1,9 @@
 {
-  "note": "Copy this file to provider-results.json and fill it from the vendor questionnaire and the real-network test. Every criterion starts as unknown. A criterion that depends on the real mobile network cannot earn full credit without evidenceType real_network.",
-  "exitThresholds": {
-    "minCalls": 50,
-    "minSuccessRate": 0.95
-  },
+  "note": "Copy to provider-results.json and record real test evidence. Every criterion starts as unknown.",
   "providers": [
     {
-      "providerId": "candidate-a-cpaas",
-      "name": "Candidate A (global CPaaS)",
+      "providerId": "global-cpaas",
+      "name": "Global CPaaS candidate",
       "criteria": {
         "outbound_coverage": {
           "status": "unknown",
@@ -91,8 +87,8 @@
       }
     },
     {
-      "providerId": "candidate-b-local-ivr",
-      "name": "Candidate B (Bangladesh IVR vendor)",
+      "providerId": "bd-ivr-vendor",
+      "name": "Bangladesh IVR vendor candidate",
       "criteria": {
         "outbound_coverage": {
           "status": "unknown",
@@ -176,8 +172,8 @@
       }
     },
     {
-      "providerId": "candidate-c-sip-pbx",
-      "name": "Candidate C (self-hosted PBX with local SIP trunk)",
+      "providerId": "self-hosted-pbx",
+      "name": "Self-hosted PBX with a licensed local SIP trunk",
       "criteria": {
         "outbound_coverage": {
           "status": "unknown",

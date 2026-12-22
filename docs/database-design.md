@@ -103,3 +103,37 @@ All ten carry `business_id` and row-level security; the call worker may read and
 | connector_deliveries | One row per event sent: status, attempts, next attempt, last answer | Unique per (connector, event, rule); no body is stored |
 
 All three carry `business_id` and row-level security; the worker may read and write them for delivery processing.
+
+## Phase 8 part 3 tables (migration `0010_insights`)
+
+| Table | Purpose | Notes |
+|---|---|---|
+| product_groups | A workspace's own product categories: a name and rules on item SKU or name | Unique per (business, name); archived, not deleted |
+| insight_settings | Anomaly sensitivity, scan and notice switches, minimum data for advice | One row per workspace; defaults apply until saved |
+| experiments | A comparison of two versions of one prompt: slot, versions, split, planned calls, status, decision, kept result | Unique per (business, environment, name); versions reference voice scripts |
+| experiment_assignments | Which version a call was given | Unique per (experiment, call); ids only, removed when the call is purged |
+| anomalies | One record per unusual reading: reading, where, level, status, numbers, times, detections | Readings and account names only, no personal data |
+
+All five carry `business_id` and row-level security; the worker may read and write them for the periodic scan.
+
+## Phase 8 part 4 tables (migration `0011_marketplace_languages`)
+
+| Table | Purpose | Notes |
+|---|---|---|
+| marketplace_listings | A listing: words, kind, category, languages, visibility, share code, status, install and rating counts | Not tenant owned (shared catalogue like plans); unique slug and share code; `publisher_business_id` empty for official listings; the application decides who may change a row |
+| marketplace_versions | Immutable versions of a listing: portable definition, settings, requirements, scan result, hash, review decision | Unique per (listing, version) |
+| marketplace_installs | What a workspace installed: version, environment (`workspace` for prompts), workflow or prompt ids, settings used, source (install or update) | Tenant owned, row-level security |
+| marketplace_reviews | One review per workspace and listing | Tenant owned; visible reviews are readable by every workspace |
+| marketplace_reports | Reports to the platform team | Tenant owned |
+| workspace_languages | A workspace's languages: on or off, review state, reviewer name, date, note | Unique per (business, code); tenant owned |
+| language_settings | Default language and whether calls follow the customer's language | One row per workspace; tenant owned |
+
+Nothing existing was altered, so the previous release keeps working against this schema.
+
+## Phase 8 part 5 table (migration `0012_auth_lockouts`)
+
+| Table | Purpose | Notes |
+|---|---|---|
+| auth_lockouts | Consecutive failed sign-ins and second-step codes, per account and per address | Platform level, no workspace; holds a keyed hash of the key, a count and the lock time; unique on the hash; old rows are removed by maintenance |
+
+Additive only. The PostgreSQL adapter must lock the row, or use one upsert, when it counts a failure.

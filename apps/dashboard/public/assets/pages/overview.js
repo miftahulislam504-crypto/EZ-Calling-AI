@@ -3,6 +3,7 @@ import { api } from '../lib/api.js';
 import { navigate } from '../lib/router.js';
 import { ROLE_LABELS } from '/shared/contracts/index.mjs';
 import { formatDateTime } from '../lib/format.js';
+import { dashboardTop } from '../lib/dash-ui.js';
 import { MODULES } from './modules.js';
 import { setupChecklistCard } from '../lib/setup-ui.js';
 
@@ -30,6 +31,8 @@ export async function overviewPage(ctx, el) {
   const first = s.user.name.split(' ')[0];
   const setup = await setupChecklistCard(ctx);
 
+  const top = await dashboardTop(ctx, { first, voice });
+
   const checklist = [
     { done: true, t: 'Create your workspace', d: `${business.name} is ready.` },
     { done: s.mfa.enabled, t: 'Turn on two-step verification', d: s.mfa.enabled ? 'Your sign-in is protected.' : 'Protect owner and admin access.', action: !s.mfa.enabled && button({ label: 'Set up', size: 'sm', onClick: () => navigate('/settings/security') }) },
@@ -56,9 +59,7 @@ export async function overviewPage(ctx, el) {
       tile('Providers and team', 'headset', `${extras.providerHealth.healthy} of ${extras.providerHealth.total} providers healthy`, `${extras.agents.eligibleNow} agents available`, extras.openIncidents > 0 ? [`${extras.openIncidents} open incidents`, 'bad'] : undefined)),
     voice.dailyBudgetMinor !== null && h('p', { class: 'muted' }, `Spent today ${money(voice.spentTodayMinor)} of a ${money(voice.dailyBudgetMinor)} daily budget.`));
   mount(el, h('div', { class: 'stack' },
-    h('section', { class: 'hero' },
-      h('h2', null, `Welcome, ${first}`),
-      h('p', null, `You are working in ${business.name} as ${ROLE_LABELS[active.role]}. Everything you change here is recorded in the audit log.`)),
+    top,
     setup,
     h('div', { class: 'grid grid-4' },
       tile('Platform', 'pulse', status ? STATUS_TEXT[status.status] : 'Unknown', status ? `Version ${status.version}, ${status.environment}` : 'Status is unavailable right now.', status ? [status.status === 'ok' ? 'Healthy' : 'Attention', status.status === 'ok' ? 'ok' : 'warn'] : null),

@@ -84,3 +84,29 @@ Open: the legal basis for storing transcripts and the wording of the disclosure 
 | Tenant isolation | `business_id` on all three tables with row-level security (not yet run against PostgreSQL); every route checks the owner of the connector |
 | Prototype pollution | Mapping paths cannot reach `__proto__`, `constructor` or `prototype`; reads follow own properties only |
 | Open | Migration 0009 on PostgreSQL; a live test against a real system |
+
+## Phase 8 part 3 implementation status
+
+- **Contact rules win over optimization (plan 13.3).** Advice is built after the contact policy: forbidden hours are removed before ranking, a suggested wait is never below the minimum gap, customers with their own time window are left out of the timing analysis, and nothing is applied automatically. Tests assert that an hour with a perfect rate inside quiet hours is never suggested.
+- **No personal data in the new tables.** Experiment assignments hold ids only and are removed with the call; anomalies hold readings and account names; product groups hold typed rules. The views draw no phone number (test).
+- **Least privilege.** Reading uses `analytics.read`; per-agent figures use `contactcenter.read` and carry no quality scores; changing groups, settings, experiments and anomalies uses `insights.manage`. Workspaces are isolated in the application and by row-level security in migration 0010 (PostgreSQL run pending).
+- **Experiments cannot hurt quietly.** A new wording is heard only by the share of calls chosen, the draw is stable per call, a clearly worse wording pauses itself, and publishing is a separate audited action. A failure inside experiments never stops a call.
+- **Honest numbers.** Rates carry intervals and counts, return on calling is withheld when revenue data is unreliable, and a result is withheld until the planned number of calls is reached.
+
+## Phase 8 part 4 implementation status
+
+- **Nothing private is shared (plan 15.2).** A cautious scan blocks phone numbers, email and web addresses, card numbers and requests for passwords or one-time codes in everything a person reads or hears, in every language. Workspace settings (templates, segments, provider accounts, caller IDs, care numbers, brand names) are removed before a definition is shared. Tested.
+- **Install is not trust.** An installed workflow is a draft that must pass the installer's own checks; community listings say they are not official; public listings are reviewed by people; three workspaces reporting a listing hide it until a reviewer looks.
+- **Platform decisions are audited.** Approvals, rejections, delistings, restores, hidden reviews and report decisions are in the platform audit chain with the actor; the publisher is told.
+- **Languages are a consent-like gate.** Regional wording written without a native speaker is not heard by customers in live calls until a named person records a review, and a change of wording withdraws it (plan 5.4 and 15.2 intent: no unreviewed customer-facing speech). Every language of a call still names the business first.
+- **Tenant isolation.** Installs, reviews, reports and language settings are tenant owned with row-level security; the shared catalogue is only changed by its publisher or the platform team; other workspaces get 404. Role matrix test covers every new route.
+- **SDK secrets.** The SDKs send the API key only in the Authorization header, never log it, and verify webhooks in constant time with a timestamp tolerance.
+- **Open.** Native review of all non-Bangla wording; legal sign-off for sharing business logic between businesses; migration 0011 on PostgreSQL.
+
+## Several instances (Phase 8 part 5)
+
+- Sign-in and second-step lockouts are stored in PostgreSQL as keyed hashes (no email or address in clear), so they are exact across instances, survive restarts and do not depend on Redis. Rows are removed once they no longer count.
+- Request limits are shared through Redis. While it is unreachable each instance allows its share, so the total stays near the configured limit (decision D8-62).
+- One `APP_SECRET_KEY` is shared by all instances and kept in a secret manager.
+- Redis must be private to the platform, with a password and, across hosts, TLS (`rediss://`). It holds request counters and instance names, and the job queue.
+- The Cluster view is for platform administrators only and shows host names and process numbers.

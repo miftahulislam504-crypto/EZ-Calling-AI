@@ -27,6 +27,6 @@ export async function operationsView({ base, state }, root) {
       h('section', { class: 'card card-pad stack' }, h('h3', null, 'Customer care transfers'),
         t.totals.offered === 0 ? h('p', { class: 'muted' }, 'No transfers in this period.') : h('div', { class: 'stack' }, h('div', { class: 'grid grid-4' }, tile('Offered', t.totals.offered), tile('Taken', t.totals.connected, `${percent(t.totals.offered ? t.totals.connected / t.totals.offered : null)} of offered`), tile('Average ring time', seconds(t.totals.averageRingSeconds)), tile('Average talk time', seconds(t.totals.averageTalkSeconds))),
           table(['Agent or number', 'Offered', 'Taken', 'Missed', 'Avg ring', 'Avg talk'], t.byAgent.map((a) => h('tr', null, h('td', null, a.name), h('td', { class: 'num' }, a.offered), h('td', { class: 'num' }, a.connected), h('td', { class: 'num' }, a.missed), h('td', { class: 'num' }, seconds(a.averageRingSeconds)), h('td', { class: 'num' }, seconds(a.averageTalkSeconds))))))),
-      banner('info', 'Cuts by product, category and customer segment arrive with the workflow builder in Phase 5; forecasting and best-time recommendations arrive with the optimisation phase.')));
+      banner('info', 'Cuts by product and customer segment, best-time advice, experiments, anomalies and forecasts are in the Insights tab.')));
   } catch (e) { mount(root, errorState(e, () => operationsView({ base, state }, root))); }
 }

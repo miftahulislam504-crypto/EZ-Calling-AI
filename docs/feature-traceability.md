@@ -9,7 +9,7 @@ Status values: Planned, P0 partial, P0 done, P1 partial, P1 done, P2 partial, P2
 | ID | Plan | Capability | Phase | Status |
 |---|---|---|---|---|
 | FT-001 | §1.1 | Design principles: API-first, multi-tenant, provider-independent, workflow-driven, event-driven, human-in-the-loop, auditable, cost-aware, secure by default, incremental complexity | P0, P1 | Guardrail |
-| FT-002 | §2.1 | Foundation release: workspace, website API, order events, 60-minute delayed confirmation, Bangla audio/TTS, DTMF, care transfer, retry and quiet hours, call logs, webhook sync, basic reports, provider abstraction, security, audit, monitoring | P1, P2, P3, P4 | Planned |
+| FT-002 | §2.1 | Foundation release: workspace, website API, order events, 60-minute delayed confirmation, Bangla audio/TTS, DTMF, care transfer, retry and quiet hours, call logs, webhook sync, basic reports, provider abstraction, security, audit, monitoring | P1, P2, P3, P4 | P3 partial |
 | FT-003 | §2.2 | Advanced release: workflow builder, campaigns, dynamic scripts, calendars, agent routing, multi-provider, suppression, analytics, cost controls, template library, SMS/WhatsApp fallback, interaction timeline, manual scheduling and callbacks | P5, P8 | P5 partial |
 | FT-004 | §2.3 | AI voice release: STT, AI agent with controlled tools, intent, summary, FAQ, order lookup, handoff, confidence thresholds, quality evaluation, AI cost limits | P6 | P6 partial |
 | FT-005 | §2.4 | SaaS release: onboarding, business verification, plans, quotas, workspaces and members, tenant provider config, branding, developer portal, support, status page | P7 | P7 partial |
@@ -77,8 +77,8 @@ Status values: Planned, P0 partial, P0 done, P1 partial, P1 done, P2 partial, P2
 | FT-067 | §12.3 | Live monitor with emergency pause, restricted access, recordings hidden by default | P4 | P4 done |
 | FT-068 | §12.4 | UX principles: responsive, clear states, search and filters, confirmations, accessibility, workflow preview, test call. English UI only by owner instruction (replaces the plan's Bangla and English localization item) | P1 | P1 partial |
 | FT-069 | §13.1 | Operational analytics | P4, P5 | P5 partial |
-| FT-070 | §13.2 | Business intelligence: funnel, outcomes by product, contact time, segments, agent metrics, provider cost comparison, ROI | P8 | P8 partial |
-| FT-071 | §13.3 | Optimization: best time, retry timing, route recommendation, A/B scripts, anomaly detection, forecasting | P8 | P8 partial |
+| FT-070 | §13.2 | Business intelligence: funnel, outcomes by product, contact time, segments, agent metrics, provider cost comparison, ROI | P8 | P8 done |
+| FT-071 | §13.3 | Optimization: best time, retry timing, route recommendation, A/B scripts, anomaly detection, forecasting | P8 | P8 done |
 | FT-072 | §14 | Usage ledger, plans, quotas, overage, spending cap, wallet or invoices, payment history, suspension policy | P7 | P7 partial |
 | FT-073 | §15.1 | Application security controls | P1, P2 | P2 partial |
 | FT-074 | §15.2 | Voice and customer privacy controls; compliance checklist drafted in P0 | P0, P3, P4, P6 | P6 partial |
@@ -95,6 +95,7 @@ Status values: Planned, P0 partial, P0 done, P1 partial, P1 done, P2 partial, P2
 | FT-085 | §21 | Build priority order P0 to P3 | P0 | Guardrail |
 | FT-086 | §22 | Key product decisions (transactional first, modular monolith, PostgreSQL truth, provider abstraction, deterministic IVR, cost-bearing calls, intent versus state, consent in the execution path, versioning, AI later) | P0 | Guardrail |
 | FT-087 | §23 | Final target architecture layers and final MVP definition | P3, P8 | P3 partial |
+| FT-088 | §20 | High availability and scale improvements: shared limits and locks, drain, load shedding, instance view, sizing (PostgreSQL store and real failover test missing) | P8 | P8 partial |
 
 ## Phase 1 notes on partial items
 
@@ -210,4 +211,11 @@ What each Phase 6 row covers, and what is still open. Proof is in the test named
 - **FT-022** built in Phase 8, part 2 (`docs/phase-8/connectors.md`): the connector framework for CRM, ERP, payment, courier, store and team chat systems with receiving and sending halves, mapping rules, logs, replay, retries and starter profiles. Partial because no connector has been run against a real system and only WooCommerce and Shopify have named profiles (D8-20).
 - **FT-031** built in part 2: the `inbound_webhook` workflow trigger starts on a connector request mapped to an event name.
 - **FT-003, FT-034** gain team chat notices and staff email copies as additional channels (part 2). Customer email, Messenger and Telegram are not built (D8-24).
-- **FT-080, FT-087** and the remaining Phase 8 items (SDKs, regional language support, scale and availability work, advanced analytics) are not started.
+- **FT-070** and **FT-071** built in part 3 (`docs/phase-8/analytics.md`): funnel, outcomes by product and product group, contact time, segment performance, retry effectiveness, agent resolution metrics, return on calling with reliability checks, workflow comparison; best-time and retry-wait advice that respects the contact policy, script experiments with a safety stop, anomaly detection for failure and cost, volume and capacity forecast. Marked done for what the plan lists. Thresholds were proven on the sandbox and synthetic history, not tuned on live traffic, and there is no holdout group (D8-32); both are listed under Not done in `analytics.md`.
+- **FT-003** gains the marketplace and the template library as installable listings (part 4, `docs/phase-8/marketplace.md`): 14 official listings, sharing with a private-data scan, review by the platform team, versions and updates, reviews and reports. Paid listings are not built (D8-41).
+- **FT-026, FT-032** (customer language): any of five languages is accepted and used to speak the call (part 4, `docs/phase-8/languages.md`); regional wording is a draft needing a named review before live use.
+- **FT-004** (assistant) stays Bangla only by instruction (D8-55).
+- **FT-036** (voice scripts and prompts) now has prompt packs per language and per-language prompts in Voice Studio.
+- **Public API SDKs** (plan 20, Phase 8): Node.js and Python tested against the platform, PHP written but not run (`docs/sdk/README.md`). **Regional language support** and **workflow marketplace and templates** (plan 20, Phase 8) are built in part 4. Both are partial until native speakers have read the wording and a real provider has spoken it.
+- **FT-088** built in part 5 (`docs/phase-8/high-availability-and-scale.md`), proven only in simulation. **FT-080** gained multi-instance load and failure tests; a staging run is still needed. **FT-087** (final target architecture) stays partial until the PostgreSQL store and a live provider exist.
+- **FT-002** was still marked Planned; it is built, and partial only because no real call has been placed.

@@ -6,8 +6,9 @@ import { envBadge, kvList } from '../lib/integration-ui.js';
 import { bangla, dayBars, meter, money, percent } from '../lib/voice-ui.js';
 import { minutesLabel, outcomeBadge, outcomeLabel, ruleEditor, runBadge, wfBadge, SEVERITY_KIND } from '../lib/workflow-ui.js';
 import { workflowBuilderPage } from './workflow-builder.js';
+import { marketplaceView } from './marketplace.js';
 
-const TABS = [['workflows', 'Workflows'], ['runs', 'Runs'], ['segments', 'Segments'], ['messages', 'Messages'], ['tickets', 'Tickets'], ['analytics', 'Analytics']];
+const TABS = [['workflows', 'Workflows'], ['runs', 'Runs'], ['segments', 'Segments'], ['messages', 'Messages'], ['tickets', 'Tickets'], ['analytics', 'Analytics'], ['marketplace', 'Marketplace']];
 
 /** Workflows: the list, the runs, customer segments, message templates, tickets and analytics. The builder lives on its own route. */
 export async function workflowsPage(ctx, el, tab, id) {
@@ -21,7 +22,7 @@ export async function workflowsPage(ctx, el, tab, id) {
   const bar = tabs(visibleTabs, state.tab, (t) => { state.tab = t; history.replaceState(null, '', `#/workflows${t === 'workflows' ? '' : `/${t}`}`); show(); });
   mount(el, h('div', { class: 'stack' }, pageHead({ title: 'Workflows', description: 'Describe what should happen when something occurs in your business: wait, check a condition, call the customer in Bangla, listen for a key, transfer to an agent, update an order, open a ticket. Test everything in the sandbox first.', actions: canManage ? button({ label: 'New workflow', iconName: 'plus', kind: 'primary', onClick: () => newWorkflow() }) : null }), bar, body));
   const fail = (title) => (e) => toast({ title, body: e.message, kind: 'bad' });
-  const view = { workflows: workflowsList, runs: runsList, segments: segmentsView, messages: messagesView, tickets: ticketsView, analytics: analyticsView };
+  const view = { workflows: workflowsList, runs: runsList, segments: segmentsView, messages: messagesView, tickets: ticketsView, analytics: analyticsView, marketplace: () => marketplaceView({ ctx, base, tz, state }, body) };
   async function show() { mount(body, h('div', { class: 'card card-pad' }, skeleton(4))); try { await view[state.tab](); } catch (e) { mount(body, errorState(e, show)); } }
   const envSelect = (onChange) => selectField({ label: 'Environment', name: 'env', small: true, value: state.env, options: [{ value: '', label: 'Test and live' }, { value: 'test', label: 'Test' }, { value: 'live', label: 'Live' }], onChange: (v) => { state.env = v; onChange(); } }).el;
 

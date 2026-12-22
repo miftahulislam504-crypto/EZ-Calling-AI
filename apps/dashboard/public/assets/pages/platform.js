@@ -3,19 +3,21 @@ import { api, ApiError } from '../lib/api.js';
 import { formatDateTime, timeAgo } from '../lib/format.js';
 import { subscriptionsTab, plansTab, moneyTab } from './platform-saas.js';
 import { reviewsTab, supportAdminTab, statusAdminTab, mailTab } from './platform-ops.js';
+import { marketplaceAdminTab } from './platform-market.js';
+import { clusterTab } from './platform-cluster.js';
 
 export async function platformPage(ctx, el, tabId) {
   if (ctx.state.session.user.platformRole !== 'super_admin') {
     mount(el, h('div', { class: 'card' }, emptyState({ iconName: 'lock', title: 'Access restricted', text: 'Platform administration is limited to platform administrators.' })));
     return;
   }
-  const list = [{ id: 'users', label: 'Users' }, { id: 'workspaces', label: 'Workspaces' }, { id: 'subscriptions', label: 'Subscriptions' }, { id: 'plans', label: 'Plans' }, { id: 'money', label: 'Invoices and payments' }, { id: 'reviews', label: 'Verification' }, { id: 'support', label: 'Support' }, { id: 'status', label: 'Status page' }, { id: 'mail', label: 'Mail' }, { id: 'audit', label: 'Platform audit' }];
+  const list = [{ id: 'users', label: 'Users' }, { id: 'workspaces', label: 'Workspaces' }, { id: 'subscriptions', label: 'Subscriptions' }, { id: 'plans', label: 'Plans' }, { id: 'money', label: 'Invoices and payments' }, { id: 'reviews', label: 'Verification' }, { id: 'support', label: 'Support' }, { id: 'status', label: 'Status page' }, { id: 'marketplace', label: 'Marketplace' }, { id: 'mail', label: 'Mail' }, { id: 'audit', label: 'Platform audit' }, { id: 'cluster', label: 'Cluster' }];
   const current = list.find((t) => t.id === tabId)?.id ?? 'users';
   const body = h('div');
-  const views = { users: usersTab, workspaces: workspacesTab, subscriptions: subscriptionsTab, plans: plansTab, money: moneyTab, reviews: reviewsTab, support: supportAdminTab, status: statusAdminTab, mail: mailTab, audit: auditTab };
+  const views = { users: usersTab, workspaces: workspacesTab, subscriptions: subscriptionsTab, plans: plansTab, money: moneyTab, reviews: reviewsTab, support: supportAdminTab, status: statusAdminTab, marketplace: marketplaceAdminTab, cluster: clusterTab, mail: mailTab, audit: auditTab };
   const show = async (id) => { mount(body, h('div', { class: 'card card-pad' }, skeleton(4))); try { await views[id](ctx, body, () => show(id)); } catch (e) { mount(body, errorState(e, () => show(id))); } };
   mount(el, h('div', { class: 'stack' },
-    pageHead({ title: 'Platform administration', description: 'Accounts, workspaces, plans and billing, verification, support and the status page. This area does not show workspace data such as members, calls or audit logs.' }),
+    pageHead({ title: 'Platform administration', description: 'Accounts, workspaces, plans and billing, verification, support, the status page, the marketplace review and the health of the running instances. This area does not show workspace data such as members, calls or audit logs.' }),
     tabs(list, current, (id) => { history.replaceState(null, '', `#/platform/${id}`); show(id); }), body));
   show(current);
 }

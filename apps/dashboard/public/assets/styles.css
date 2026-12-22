@@ -590,3 +590,43 @@ audio { max-width: 240px; height: 34px; }
 textarea.mono { font-family: var(--mono); font-size: .86rem; line-height: 1.5; resize: vertical; width: 100%; }
 @media (max-width: 760px) { .profile-picks { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .connector-card, .profile-pick { transition: none; } .connector-card:hover { transform: none; } }
+
+/* ---- Insights (Phase 8 part 3): funnel, heat map and small helpers. Widths are classes because inline styles are not allowed. */
+.funnel { display: flex; flex-direction: column; gap: 12px; }
+.funnel-row { display: grid; grid-template-columns: minmax(120px, 190px) 1fr 64px minmax(0, 190px); gap: 12px; align-items: center; }
+.funnel-label { font-weight: 550; }
+.funnel-track { height: 14px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.funnel-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .5s var(--ease); }
+.funnel-count { text-align: right; font-weight: 650; }
+.funnel-step { font-size: 12px; }
+.funnel-w0 { width: 1%; } .funnel-w1 { width: 5%; } .funnel-w2 { width: 10%; } .funnel-w3 { width: 15%; } .funnel-w4 { width: 20%; } .funnel-w5 { width: 25%; } .funnel-w6 { width: 30%; }
+.funnel-w7 { width: 35%; } .funnel-w8 { width: 40%; } .funnel-w9 { width: 45%; } .funnel-w10 { width: 50%; } .funnel-w11 { width: 55%; } .funnel-w12 { width: 60%; } .funnel-w13 { width: 65%; }
+.funnel-w14 { width: 70%; } .funnel-w15 { width: 75%; } .funnel-w16 { width: 80%; } .funnel-w17 { width: 85%; } .funnel-w18 { width: 90%; } .funnel-w19 { width: 95%; } .funnel-w20 { width: 100%; }
+.heat { display: flex; flex-direction: column; gap: 3px; overflow-x: auto; padding-bottom: 6px; }
+.heat-row { display: grid; grid-template-columns: 44px repeat(24, minmax(16px, 1fr)); gap: 3px; align-items: center; min-width: 560px; }
+.heat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.heat-hour { font-size: 10px; color: var(--faint); text-align: center; }
+.heat-cell { height: 24px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); }
+.heat-l1 { background: var(--accent-soft); } .heat-l2 { background: rgba(91, 91, 240, .22); } .heat-l3 { background: rgba(91, 91, 240, .42); } .heat-l4 { background: rgba(91, 91, 240, .65); } .heat-l5 { background: var(--accent); border-color: var(--accent); }
+.heat-off { opacity: .35; }
+.heat-legend { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.heat-legend .heat-cell { width: 22px; height: 14px; }
+.advice-card { display: flex; flex-direction: column; gap: 10px; }
+.advice-card .advice-title { font-weight: 650; font-size: 16px; }
+.exp-arms { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .funnel-row { grid-template-columns: 1fr 52px; } .funnel-track, .funnel-step { grid-column: 1 / -1; } .exp-arms { grid-template-columns: 1fr; } }
+.row-strong td { font-weight: 650; background: var(--surface-2); }
+
+/* ---- Phase 8 part 4: marketplace and languages */
+.mk-card .wf-name { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.mk-wording { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2, var(--surface)); }
+.plain-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.mk-filters { display: grid; grid-template-columns: minmax(200px, 1.6fr) repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; align-items: end; }
+.mk-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mk-key { font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; word-break: break-all; padding: 8px 10px; border-radius: var(--r-sm); background: var(--line); }
+.mk-param { display: grid; grid-template-columns: 24px minmax(160px, 1.6fr) 90px 90px; gap: 10px; align-items: center; }
+.lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.lang-card.is-default { border-color: var(--accent); }
+.lang-native { font-size: 15px; color: var(--muted); }
+.mk-sev-error { color: var(--bad); }
+.mk-sev-warning { color: var(--warn); }

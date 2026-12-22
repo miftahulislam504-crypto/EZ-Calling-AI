@@ -60,6 +60,7 @@ export function createOutbound(parts) {
       });
     },
 
+    /** @param {any} row @param {any} [options] */
     async enqueueAttempt(row, { delayMs, tag } = {}) {
       const n = row.attempt_count + 1;
       const wait = delayMs ?? Math.max(Date.parse(row.next_attempt_at ?? now()) - clock.nowMs(), 0);
@@ -168,6 +169,7 @@ export function createOutbound(parts) {
       return { requeued: requeue.length + due.length };
     },
 
+    /** @param {any} businessId @param {any} [options] */
     listDeliveries(businessId, { connectorId, status, eventType, limit, cursor } = {}) {
       const rows = deliveries.find((d) => d.business_id === businessId && (!connectorId || d.connector_id === connectorId) && (!status || d.status === status) && (!eventType || d.event_type === eventType));
       const page = paginateNewest(rows, { limit, cursor }, (d) => d.created_at);

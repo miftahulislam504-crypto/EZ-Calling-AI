@@ -72,3 +72,30 @@ All under `/businesses/{businessId}/ai`, documented in `docs/openapi.json` (tag 
 - Streaming: `GET streaming-poc`, `POST streaming-poc/judge` (`voice.manage`).
 
 Errors follow the common envelope. Enabling live returns `422` when a confirmation is missing and `409` when the model is a sandbox one or the evaluation has not passed for this configuration.
+
+## Endpoint groups (Phase 8 part 3)
+
+All under `/api/v1/businesses/:businessId/insights`. Reading needs `analytics.read` (agent metrics: `contactcenter.read`); every change needs `insights.manage`. Read views take `environment` (default `live`) and `days` (1 to 90).
+
+| Group | Endpoints |
+|---|---|
+| Views | `GET overview`, `funnel` (`purpose`), `products`, `contact-time`, `segments`, `retries`, `roi`, `agents`, `workflow-comparison` (`a`, `b`), `recommendations` (`segmentId`), `forecast` |
+| Anomalies | `GET anomalies` (`status`), `POST anomalies/scan`, `POST anomalies/:id/acknowledge`, `POST anomalies/:id/resolve` |
+| Experiments | `GET experiments`, `POST experiments`, `GET experiments/:id`, `POST experiments/:id/start`, `pause`, `conclude`, `promote`, `DELETE experiments/:id` |
+| Setup | `GET`, `POST`, `PATCH`, `DELETE product-groups`, `GET`, `PUT settings` |
+
+Errors follow the usual shape. A change that conflicts with the state of an experiment or anomaly answers 409; an unknown id 404; invalid input 422.
+
+## Phase 8 part 4: marketplace, languages and SDK catalogue
+
+Routes are listed with their permissions in `docs/phase-8/marketplace.md` and `docs/phase-8/languages.md`. `docs/openapi.json` is regenerated and holds all of them.
+
+| Group | Endpoints |
+|---|---|
+| Marketplace (workspace) | `GET marketplace`, `GET marketplace/listings/:id`, `GET .../reviews`, `POST .../install`, `GET marketplace/installs`, `POST marketplace/installs/:id/update`, `PUT`, `DELETE .../review`, `POST .../report`, `GET marketplace/mine`, `POST marketplace/check`, `POST marketplace/listings`, `POST .../versions`, `POST .../delist`, `POST .../relist` |
+| Marketplace (platform) | `GET /admin/marketplace/queue`, `listings`, `listings/:id`, `reports`; `POST` decision, delist, restore, feature, review hide, report resolve |
+| Languages | `GET languages`, `coverage`, `explain`, `:code/preview`; `POST :code/enable`, `:code/disable`, `:code/review`; `PUT default`, `settings`; `DELETE :code/review` |
+| Public | `GET /public/sdks`: the SDK catalogue |
+| Changed | The language of a customer in an order event accepts `bn`, `en`, `syl`, `ctg`, `rkt` (it was `bn` and `en`). The Voice Studio prompt routes take `language`. Workflow boxes that speak accept `translations`. All additions; nothing removed |
+
+An unlisted listing or a listing of another workspace answers 404, never 403, so its existence is not revealed.

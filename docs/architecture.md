@@ -137,3 +137,7 @@ Rules the code keeps: provider callbacks never write a state, they become trigge
 ```
 
 The assistant is a step inside a workflow call, not a separate call path. It adds one instruction to the provider contract (`listen`) and two events (`speech.collected`, `speech.timeout`). If it cannot start, or the model fails, the workflow follows its "AI not available" exit. The language model, speech recogniser and voice are adapters behind ports with contract tests; sandbox adapters ship, real ones are installed with `services.aiAgent.setAdapters()` and must pass the evaluation gate (`docs/phase-6/adapters.md`). Details and decisions: `docs/phase-6/`.
+
+## High availability and scale (Phase 8 part 5)
+
+The API keeps no business state in memory, so instances can be added behind a load balancer. State that must be the same everywhere and lives only for a short time goes through the coordination port (`packages/coordination`: memory or Redis). PostgreSQL remains the source of truth and Redis also carries the job queue. Each process reports itself; `GET /admin/cluster` collects the view. See `docs/phase-8/high-availability-and-scale.md`, which also states that the PostgreSQL store is still to be built.

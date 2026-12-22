@@ -7,6 +7,8 @@ export * from '../../../../packages/validation/src/index.mjs';
 export { loadConfig, ConfigError } from '../../../../packages/config/src/index.mjs';
 export { createQueue, createMemoryQueue } from '../../../../packages/queue/src/index.mjs';
 export { createObjectStore, createMemoryObjectStore, StorageDriverUnavailableError } from '../../../../packages/storage/src/index.mjs';
+// Phase 8 part 5: state that several processes share (rate counters, sign-in lockouts, leases, cache, who is running).
+export { createCoordinator, createMemoryCoordinator } from '../../../../packages/coordination/src/index.mjs';
 export {
   CAPABILITY_KEYS, agentFeaturesOf, PROVIDER_KINDS, ProviderError, ProviderTimeoutError, SANDBOX_SCENARIOS, SANDBOX_SCENARIO_HELP, SANDBOX_VOICES, assertProviderAdapter, checkInstructions, checkNormalizedEvent,
   listProviderKinds, scenarioForPhone, speechInputOf, supportsAll as supportsAllCapabilities,
@@ -20,3 +22,8 @@ export {
 export * as aiAgent from '../../../../packages/ai-agent/src/index.mjs';
 // Phase 8 part 2: the connector kit is pure (inbound checks, field mapping, outbound templates, starter profiles). One namespace, because its names are generic.
 export * as connectorKit from '../../../../packages/connector-kit/src/index.mjs';
+// Phase 8 part 3: the analytics kit is pure (intervals, significance tests, best-time and retry advice, anomaly detection, forecasts). One namespace, because its names are generic.
+export * as analyticsKit from '../../../../packages/analytics-kit/src/index.mjs';
+// Phase 8 part 4: the language kit (English spoken numbers, prompt packs, translations) and the marketplace kit (private-data scan, portable workflows, parameters, differences) are pure. One namespace each, because their names are generic.
+export * as languageKit from '../../../../packages/language-kit/src/index.mjs';
+export * as marketKit from '../../../../packages/marketplace-kit/src/index.mjs';

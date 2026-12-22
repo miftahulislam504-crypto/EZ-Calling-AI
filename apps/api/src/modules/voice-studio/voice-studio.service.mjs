@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto';
-import { AppError, AUDIO_LIMITS, DEFAULT_GREETING, DEFAULT_PROMPT_TEXT, FIXED_IVR, PROMPT_SLOTS, PROMPT_SLOT_KEYS, hmacSha256Hex, newId, safeEqual } from '../../common/platform.mjs';
-import { spokenAmount, spokenItemSummary, spokenOrderNumber } from '../../common/bangla.mjs';
+import { AppError, AUDIO_LIMITS, DEFAULT_GREETING, DEFAULT_PROMPT_TEXT, FIXED_IVR, PROMPT_SLOTS, PROMPT_SLOT_KEYS, hmacSha256Hex, languageKit, newId, safeEqual } from '../../common/platform.mjs';
+import { greetingFor, speechCodeOf, spokenOrderValues } from '../../common/spoken.mjs';
 import { analyzeAudio } from './audio.mjs';
 import { applyPronunciations, checkTemplate, renderTemplate } from './render.mjs';
 
 const EXTENSION = { 'audio/wav': 'wav', 'audio/mpeg': 'mp3' };
 const slotOf = (key) => PROMPT_SLOTS.find((s) => s.key === key);
+/** The built-in wording of a slot: the Bangla pack, or the pack of another language (English and the regional varieties). */
+const defaultTextFor = (language, key) => (language === 'bn' ? DEFAULT_PROMPT_TEXT[key] : languageKit.PROMPT_PACKS[language]?.[key] ?? DEFAULT_PROMPT_TEXT[key]);
 
 /**
  * Voice Studio (plan section 4.6): the prompts customers hear. Each prompt slot has numbered versions; one is published at a time. A call pins the
@@ -35,7 +37,7 @@ export function createVoiceStudioService(core) {
       const stamp = now();
       for (const slot of PROMPT_SLOTS) {
         if (scripts.findOne((s) => s.business_id === businessId && s.slot === slot.key && s.language === language)) continue;
-        scripts.insert({ id: newId(), business_id: businessId, slot: slot.key, language, version: 1, status: 'published', mode: 'tts', text: DEFAULT_PROMPT_TEXT[slot.key], audio_asset_id: null, note: 'Built-in wording from the prompt pack. Needs native speaker review', created_by: null, created_at: stamp, published_at: stamp, published_by: null });
+        scripts.insert({ id: newId(), business_id: businessId, slot: slot.key, language, version: 1, status: 'published', mode: 'tts', text: defaultTextFor(language, slot.key), audio_asset_id: null, note: language === 'bn' ? 'Built-in wording from the prompt pack. Needs native speaker review' : 'Built-in draft wording written without a native speaker. Needs native speaker review before live use', created_by: null, created_at: stamp, published_at: stamp, published_by: null });
       }
     },
 
@@ -53,6 +55,7 @@ export function createVoiceStudioService(core) {
       if (!def) throw new AppError('VALIDATION_FAILED', undefined, { details: [{ path: 'slot', message: `must be one of: ${PROMPT_SLOT_KEYS.join(', ')}` }] });
       const problems = checkTemplate(text, def);
       if (problems.length) throw new AppError('VALIDATION_FAILED', undefined, { details: problems.map((message) => ({ path: 'text', message })) });
+      services.languages?.requireEnabled(businessId, language);
       if (mode === 'audio') {
         if (!def.staticAudioAllowed) throw new AppError('VALIDATION_FAILED', undefined, { details: [{ path: 'mode', message: 'This prompt contains order details, so it must be spoken by text-to-speech. Only prompts without personal data can be recordings' }] });
         const asset = audioAssetId && assets.get(audioAssetId);
@@ -77,16 +80,17 @@ export function createVoiceStudioService(core) {
         if (current) scripts.update(current.id, { status: 'archived' });
         const updated = scripts.update(scriptId, { status: 'published', published_at: stamp, published_by: actorUser.id });
         await services.audit.record({ businessId, actor: { userId: actorUser.id }, action: 'voice_script.published', targetType: 'voice_script', targetId: scriptId, metadata: { slot: row.slot, version: row.version, replaced: current?.version ?? null } });
+        await services.languages?.noteWordingChanged({ businessId, language: row.language });
         return publicScript(updated);
       });
     },
 
     /** Preview a template with sample or given values. */
-    preview({ businessId, slot, text, values }) {
+    preview({ businessId, slot, text, values, language = 'bn' }) {
       const def = slotOf(slot);
       if (!def) throw new AppError('VALIDATION_FAILED', undefined, { details: [{ path: 'slot', message: 'unknown prompt' }] });
       const problems = checkTemplate(text, def);
-      const sample = { greeting: DEFAULT_GREETING, business_name: 'Acme Store', order_number: spokenOrderNumber('ORD-10001'), item_summary: spokenItemSummary([{ name: 'Product A', quantity: 2 }]), total_amount: spokenAmount(120000, 'BDT'), ...values };
+      const sample = { greeting: greetingFor(language, null), business_name: 'Acme Store', ...spokenOrderValues(language, { external_order_id: 'ORD-10001', items: [{ name: 'Product A', quantity: 2 }], total_minor: 120000, currency: 'BDT' }), ...values };
       const rendered = renderTemplate(text, sample);
       const entries = dictionary.find((d) => d.business_id === businessId && d.language === 'bn');
       return { problems, text: applyPronunciations(rendered.text, entries), missing: rendered.missing };
@@ -179,11 +183,8 @@ export function createVoiceStudioService(core) {
         const s = published(businessId, slot.key, language);
         prompts[slot.key] = { scriptId: s.id, version: s.version, mode: s.mode, text: s.text, audioAssetId: s.audio_asset_id };
       }
-      const orderNumber = spokenOrderNumber(order.external_order_id);
-      const variables = {
-        greeting: greeting || DEFAULT_GREETING, business_name: spokenName || businessName, order_number: orderNumber,
-        item_summary: spokenItemSummary(order.items), total_amount: spokenAmount(Number(order.total_minor), order.currency),
-      };
+      const values = spokenOrderValues(language, order); const orderNumber = values.order_number;
+      const variables = { greeting: greetingFor(language, greeting), business_name: spokenName || businessName, ...values };
       return {
         flow: { id: FIXED_IVR.id, version: FIXED_IVR.version }, language, prompts, variables, hasOrderNumber: orderNumber !== '',
         pronunciations: dictionary.find((d) => d.business_id === businessId && d.language === language).map((d) => ({ term: d.term, spoken: d.spoken })),
@@ -197,16 +198,16 @@ export function createVoiceStudioService(core) {
     pinFree({ businessId, language = 'bn', variables, businessName, spokenName, greeting }) {
       return {
         flow: { id: 'workflow', version: 1 }, language, prompts: {}, hasOrderNumber: Boolean(variables.order_number),
-        variables: { ...variables, greeting: greeting || variables.greeting || DEFAULT_GREETING, business_name: spokenName || variables.business_name || businessName },
+        variables: { ...variables, greeting: greeting ? greetingFor(language, greeting) : variables.greeting || greetingFor(language, null), business_name: spokenName || variables.business_name || businessName },
         pronunciations: dictionary.find((d) => d.business_id === businessId && d.language === language).map((d) => ({ term: d.term, spoken: d.spoken })),
       };
     },
 
     /** One spoken line for a provider: variables filled in, brand names respelled. A value that is missing is left out, never spoken as a blank. */
-    sayInstruction(snapshot, text, { voice = null } = {}) {
+    sayInstruction(snapshot, text, { voice = null, language = null } = {}) {
       const rendered = renderTemplate(text, snapshot.variables);
       if (!rendered.text) return { error: 'The line has nothing to say' };
-      return { instructions: [{ type: 'say', text: applyPronunciations(rendered.text, snapshot.pronunciations), language: snapshot.language, voice }], missing: rendered.missing };
+      return { instructions: [{ type: 'say', text: applyPronunciations(rendered.text, snapshot.pronunciations), language: language ?? speechCodeOf(snapshot.language), voice }], missing: rendered.missing };
     },
 
     /** Render one pinned prompt for a provider. Returns instructions, or { error } when the prompt cannot be produced. */
@@ -217,7 +218,7 @@ export function createVoiceStudioService(core) {
       if (!supportsTts) return { error: 'The provider cannot speak text and this prompt has no usable recording' };
       const rendered = renderTemplate(p.text, snapshot.variables);
       if (rendered.missing.length) return { error: `missing value for ${rendered.missing.join(', ')}` };
-      return { instructions: [{ type: 'say', text: applyPronunciations(rendered.text, snapshot.pronunciations), language: snapshot.language, voice }] };
+      return { instructions: [{ type: 'say', text: applyPronunciations(rendered.text, snapshot.pronunciations), language: speechCodeOf(snapshot.language), voice }] };
     },
   };
   return service;

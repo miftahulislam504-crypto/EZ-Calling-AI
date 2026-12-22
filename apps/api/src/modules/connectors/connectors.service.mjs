@@ -27,6 +27,7 @@ export function createConnectorsService(core) {
   const ctxIn = (id) => `connector:${id}:inbound`;
   const ctxOut = (id) => `connector:${id}:outbound`;
   const owned = (businessId, id) => { const row = table.get(id); return row && row.business_id === businessId ? row : null; };
+  /** @type {any} */
   const kitOptions = { eventTypes: STANDARD_INBOUND, genericEvent: CONNECTOR_GENERIC_EVENT };
   const issuesToDetails = (issues) => issues.filter((i) => i.severity === 'error').map((i) => ({ path: i.path, message: i.message }));
 
@@ -64,6 +65,7 @@ export function createConnectorsService(core) {
       };
     },
 
+    /** @param {any} businessId @param {any} [options] */
     list(businessId, { environment, includeArchived = false } = {}) {
       return table.find((r) => r.business_id === businessId && (!environment || r.environment === environment) && (includeArchived || r.status !== 'archived'))
         .sort((a, b) => a.created_at.localeCompare(b.created_at)).map((r) => ({ ...service.toPublic(r), activity: service.activity(r) }));

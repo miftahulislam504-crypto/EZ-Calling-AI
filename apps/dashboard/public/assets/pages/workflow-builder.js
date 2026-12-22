@@ -16,12 +16,12 @@ export async function workflowBuilderPage(ctx, el, workflowId) {
   const canManage = ctx.can('workflows.manage'); const canPublish = ctx.can('workflows.publish');
   mount(el, h('div', { class: 'card card-pad' }, skeleton(5)));
 
-  const S = { catalog: null, connectors: [], workflow: null, definition: null, revision: 1, validation: null, readiness: null, versions: [], selected: null, dirty: false, saving: false, conflict: false, undo: [], redo: [], panel: 'problems', sim: null, checks: null, visited: new Set(), zoom: 1, lastSaved: null };
+  const S = { catalog: null, connectors: [], languages: [], workflow: null, definition: null, revision: 1, validation: null, readiness: null, versions: [], selected: null, dirty: false, saving: false, conflict: false, undo: [], redo: [], panel: 'problems', sim: null, checks: null, visited: new Set(), zoom: 1, lastSaved: null };
   let saveTimer = null; let drawQueued = false;
 
   try {
-    const [catalog, wf, conn] = await Promise.all([api.get(`${base}/workflow-catalog`), api.get(`${base}/workflows/${workflowId}`), api.get(`${base}/connector-options`).catch(() => ({ items: [] }))]);
-    S.catalog = catalog; S.connectors = conn.items ?? []; absorb(wf);
+    const [catalog, wf, conn, langs] = await Promise.all([api.get(`${base}/workflow-catalog`), api.get(`${base}/workflows/${workflowId}`), api.get(`${base}/connector-options`).catch(() => ({ items: [] })), api.get(`${base}/languages`).catch(() => ({ items: [] }))]);
+    S.catalog = catalog; S.connectors = conn.items ?? []; S.languages = (langs.items ?? []).filter((x) => x.enabled && x.code !== 'bn'); absorb(wf);
   } catch (e) { mount(el, errorState(e, () => workflowBuilderPage(ctx, el, workflowId))); return; }
 
   function absorb(r) {
@@ -320,6 +320,18 @@ export async function workflowBuilderPage(ctx, el, workflowId) {
   function labeled(label, control, hint) { return h('div', { class: 'field' }, h('label', null, label), control, hint && h('div', { class: 'hint' }, hint)); }
   const setConfig = (node, key, value, { redrawAll = false } = {}) => { change((d) => { const n = d.nodes.find((x) => x.id === node.id); n.config[key] = value; if (value === '' || value === undefined) delete n.config[key]; }, { silent: !redrawAll }); if (!redrawAll) { drawNodes(); drawCanvasMarks(); } };
 
+  /** Wording of a speaking box in the other languages of the workspace. A language left empty is spoken in Bangla. */
+  const SPEAKING = { voice_prompt: 'text', dtmf_input: 'prompt', end_call: 'goodbye', agent_transfer: 'announce' };
+  function setTranslation(node, code, value) {
+    change((d) => { const n = d.nodes.find((x) => x.id === node.id); const t = { ...(n.config.translations ?? {}) }; if (value.trim()) t[code] = value; else delete t[code]; if (Object.keys(t).length) n.config.translations = t; else delete n.config.translations; }, { silent: true });
+    drawNodes(); drawCanvasMarks();
+  }
+  function translationsSection(node) {
+    if (!SPEAKING[node.type] || S.languages.length === 0) return null;
+    return h('div', { class: 'insp-sec' }, h('h4', null, 'Other languages'), h('p', { class: 'faint' }, 'Wording for customers who speak another language. Where a language has no wording, the Bangla wording above is spoken. The opening wording must name the business too.'),
+      ...S.languages.map((l) => labeled(`${l.label} wording`, variableTextarea({ value: node.config.translations?.[l.code] ?? '', variables: S.catalog.variables, rows: 3, maxlength: 600, bangla: l.script === 'bengali', onChange: (v) => { if (!readOnly) setTranslation(node, l.code, v); } }))));
+  }
+
   function fieldControl(node, f) {
     const c = node.config; const set = (v, o) => setConfig(node, f.key, v, o);
     const text = (type = 'text') => h('input', { class: 'input', type, value: c[f.key] ?? '', maxlength: f.max, placeholder: f.placeholder, readonly: readOnly || undefined, onChange: (e) => set(type === 'number' ? Number(e.target.value) : e.target.value) });
@@ -397,6 +409,7 @@ export async function workflowBuilderPage(ctx, el, workflowId) {
         issueBlock(node.id),
         node.type !== 'trigger' && labeled('Name on the canvas', h('input', { class: 'input', value: node.label ?? '', maxlength: 60, onChange: (e) => change((d) => { d.nodes.find((x) => x.id === node.id).label = e.target.value || s.label; }) })),
         ...fieldsEls,
+        translationsSection(node),
         exits.length > 0 && h('div', { class: 'insp-sec' }, h('h4', null, 'Exits'), h('p', { class: 'faint' }, 'Where the workflow goes next. You can also drag from the dot beside an exit.'), ...exits),
         node.type !== 'trigger' && !readOnly && h('div', { class: 'row-wrap insp-actions' }, button({ label: 'Duplicate', iconName: 'copy', onClick: () => duplicateNode(node.id) }), button({ label: 'Delete', iconName: 'trash', kind: 'danger', onClick: () => removeNode(node.id) })));
       return;
