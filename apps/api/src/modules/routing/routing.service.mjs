@@ -27,6 +27,7 @@ export function createRoutingService(core) {
   const accountOf = (businessId, id) => { const a = accountsTable.get(id); return a && a.business_id === businessId ? a : null; };
 
   /** Estimated cost in minor units of one connected call of `seconds`, from the account's own rates: attempt fee plus the billed increments. */
+  /** @param {any} account @param {number} [seconds] */
   const estimateCost = (account, seconds = ROUTE_LIMITS.costSampleSeconds) => {
     const inc = Math.max(Number(account.billing_increment_seconds) || 60, 1);
     const billed = Math.ceil(Math.max(seconds, 1) / inc) * inc;
@@ -43,6 +44,7 @@ export function createRoutingService(core) {
   const windowStart = (hours) => new Date(clock.nowMs() - hours * 3600_000).toISOString();
 
   /** What the last `hours` of attempts say about one account. */
+  /** @param {any} account @param {number} [hours] */
   function healthOf(account, hours = ROUTE_LIMITS.healthWindowHours) {
     const key = `${account.id}:${hours}`;
     const hit = healthCache.get(key);
@@ -194,12 +196,14 @@ export function createRoutingService(core) {
       return { environment, purpose, route: service.toPublic(route), strategy: decision?.strategy ?? 'default_order', chosenAccountId: chosen, candidates: rows, excluded, requires };
     },
 
+    /** @param {any} businessId @param {any} [options] */
     health(businessId, { environment, hours = ROUTE_LIMITS.healthWindowHours } = {}) {
       const rows = accountsTable.find((a) => a.business_id === businessId && a.status !== 'disabled' && (!environment || a.environment === environment)).sort((a, b) => a.created_at.localeCompare(b.created_at));
       return { hours, items: rows.map((a) => ({ label: a.label, provider: a.provider, environment: a.environment, status: a.status, isDefault: a.is_default, lastSuccessAt: a.last_success_at, lastFailureAt: a.last_failure_at, lastError: a.last_error, ...healthOf(a, hours) })) };
     },
 
     /** Configured rates against what the provider really charged, per account (plan 13.2: provider cost comparison). */
+    /** @param {any} businessId @param {any} [options] */
     costs(businessId, { environment, hours = 24 * 7 } = {}) {
       const rows = accountsTable.find((a) => a.business_id === businessId && a.status !== 'disabled' && (!environment || a.environment === environment)).sort((a, b) => a.created_at.localeCompare(b.created_at));
       const items = rows.map((a) => {

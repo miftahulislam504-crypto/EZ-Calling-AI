@@ -1,17 +1,17 @@
 import { AppError, createDummyHash, needsRehash, sha256Hex, verifyPassword } from '../../common/platform.mjs';
-import { createFailureTracker } from '../../http/rate-limiter.mjs';
+import { createLockoutStore } from './auth.lockouts.mjs';
 import { normalizeEmail } from '../../common/email.mjs';
 
 export function createAuthService({ db, clock, config, services, metrics }) {
   const events = metrics.counter('auth_events_total', 'Authentication events', ['event', 'outcome']);
   const lockoutMs = config.auth.loginLockoutMinutes * 60_000;
-  const failures = createFailureTracker({ clock, maxFailures: config.auth.loginMaxFailures, lockoutMs });
+  const failures = createLockoutStore({ db, clock, secret: config.secrets.key, maxFailures: config.auth.loginMaxFailures, lockoutMs });
   const ipMax = config.auth.loginMaxFailures * 4;
   let dummy = null;
   const dummyHash = () => (dummy ??= createDummyHash({ N: config.auth.scryptN }));
 
   const lockKeys = (email, ip) => [`acct:${sha256Hex(normalizeEmail(email))}`, `ip:${ip}`];
-  const lockedFor = (email, ip) => Math.max(...lockKeys(email, ip).map((k) => failures.lockedForSeconds(k)));
+  const lockedFor = async (email, ip) => Math.max(...(await Promise.all(lockKeys(email, ip).map((k) => failures.lockedForSeconds(k)))));
 
   const service = {
     failures,
@@ -58,7 +58,7 @@ export function createAuthService({ db, clock, config, services, metrics }) {
 
     /** @returns {Promise<any>} authenticated session details, or an MFA challenge */
     async login({ email, password, ip, userAgent }) {
-      const locked = lockedFor(email, ip);
+      const locked = await lockedFor(email, ip);
       if (locked) {
         events.inc({ event: 'login', outcome: 'locked' });
         await services.audit.record({ action: 'auth.login.locked', outcome: 'denied', metadata: { emailHash: sha256Hex(normalizeEmail(email)).slice(0, 12), retryAfterSeconds: locked } });
@@ -69,8 +69,8 @@ export function createAuthService({ db, clock, config, services, metrics }) {
       const passwordOk = await verifyPassword(password, user?.password_hash ?? (await dummyHash()));
       if (!user || !passwordOk || user.status !== 'active') {
         const [emailKey, ipKey] = lockKeys(email, ip);
-        const nowLocked = failures.recordFailure(emailKey);
-        failures.recordFailure(ipKey, ipMax);
+        const nowLocked = await failures.recordFailure(emailKey);
+        await failures.recordFailure(ipKey, ipMax);
         events.inc({ event: 'login', outcome: 'failure' });
         await services.audit.record({
           actor: { userId: user?.id ?? null }, action: 'auth.login.failed', outcome: 'failure',
@@ -78,7 +78,7 @@ export function createAuthService({ db, clock, config, services, metrics }) {
         });
         throw new AppError('INVALID_CREDENTIALS');
       }
-      failures.reset(lockKeys(email, ip)[0]);
+      await failures.reset(lockKeys(email, ip)[0]);
       if (needsRehash(user.password_hash, { N: config.auth.scryptN })) {
         const upgraded = await services.users.hash(password);
         await db.transaction(async () => { services.users.update(user.id, { password_hash: upgraded }); });
@@ -105,18 +105,18 @@ export function createAuthService({ db, clock, config, services, metrics }) {
       const challenge = services.auth.mfa.findChallenge(challengeToken);
       if (!challenge) throw new AppError('INVALID_MFA_CODE', 'The sign-in attempt expired. Sign in again');
       const throttleKey = `mfa:${challenge.user_id}`;
-      const locked = failures.lockedForSeconds(throttleKey);
+      const locked = await failures.lockedForSeconds(throttleKey);
       if (locked) throw new AppError('LOGIN_LOCKED', undefined, { headers: { 'retry-after': String(locked) }, details: { retryAfterSeconds: locked } });
       const user = services.users.get(challenge.user_id);
       const method = user && user.status === 'active' ? await services.auth.mfa.verify(user.id, { code, recoveryCode }) : null;
       if (!method) {
-        failures.recordFailure(throttleKey);
+        await failures.recordFailure(throttleKey);
         await services.auth.mfa.recordChallengeFailure(challenge.id);
         events.inc({ event: 'mfa', outcome: 'failure' });
         await services.audit.record({ actor: { userId: challenge.user_id }, action: 'auth.mfa.failed', outcome: 'failure', metadata: { method: code ? 'totp' : 'recovery' } });
         throw new AppError('INVALID_MFA_CODE');
       }
-      failures.reset(throttleKey);
+      await failures.reset(throttleKey);
       await services.auth.mfa.consumeChallenge(challenge.id);
       events.inc({ event: 'mfa', outcome: 'success' });
       if (method === 'recovery') await services.audit.record({ actor: { userId: user.id }, action: 'auth.mfa.recovery_code_used', targetType: 'user', targetId: user.id });

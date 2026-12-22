@@ -109,9 +109,9 @@ export function createApiKeysService(core) {
      */
     async authenticate({ authorization, scope, ip, route }) {
       const limiter = core.limiter;
-      const fail = (reason, extra = {}) => {
+      const fail = async (reason, extra = {}) => {
         authFailures.inc({ reason });
-        const cap = limiter.check(`apikeyfail:${ip}`, 30);
+        const cap = await limiter.check(`apikeyfail:${ip}`, 30);
         if (!cap.allowed) throw new AppError('RATE_LIMITED', undefined, { headers: { 'retry-after': String(cap.retryAfterSeconds) }, details: { retryAfterSeconds: cap.retryAfterSeconds } });
         throw new AppError('UNAUTHENTICATED', 'A valid API key is required', { headers: { 'www-authenticate': 'Bearer realm="voice-automation"' }, ...extra });
       };
@@ -131,7 +131,7 @@ export function createApiKeysService(core) {
       if (!website || website.status !== 'active') { service.recordUsage(row, 403); throw new AppError('FORBIDDEN', 'The website for this key is disabled'); }
       if (!row.scopes.includes(scope)) { service.recordUsage(row, 403); throw new AppError('FORBIDDEN', 'This API key does not have the required scope', { details: { requiredScope: scope, route } }); }
 
-      const rate = limiter.check(`key:${row.id}`, limitFor(row));
+      const rate = await limiter.check(`key:${row.id}`, limitFor(row));
       if (!rate.allowed) {
         service.recordUsage(row, 429);
         throw new AppError('RATE_LIMITED', undefined, { headers: { 'retry-after': String(rate.retryAfterSeconds), 'ratelimit-limit': String(rate.limit), 'ratelimit-remaining': '0' }, details: { retryAfterSeconds: rate.retryAfterSeconds } });
@@ -179,16 +179,16 @@ export function createApiKeysService(core) {
       await service.flushUsage();
       const since = new Date(Math.floor(clock.nowMs() / HOUR_MS) * HOUR_MS - (hours - 1) * HOUR_MS).toISOString();
       const rows = usage.find((u) => u.business_id === businessId && u.hour_start >= since && (!environment || u.environment === environment));
-      const perKey = keys.find((k) => k.business_id === businessId && (!environment || k.environment === environment)).map((k) => {
+      const perKey = (await Promise.all(keys.find((k) => k.business_id === businessId && (!environment || k.environment === environment)).map(async (k) => {
         const mine = rows.filter((u) => u.api_key_id === k.id).sort((a, b) => a.hour_start.localeCompare(b.hour_start));
         const sum = (field) => mine.reduce((total, r) => total + r[field], 0);
         return {
           key: service.toPublic(k),
           totals: { requests: sum('requests'), accepted: sum('accepted'), rejected: sum('rejected'), rateLimited: sum('rate_limited'), errors: sum('errors') },
           hourly: mine.map((r) => ({ hourStart: r.hour_start, requests: r.requests, accepted: r.accepted, rejected: r.rejected, rateLimited: r.rate_limited, errors: r.errors })),
-          rateLimit: core.limiter.peek(`key:${k.id}`, limitFor(k)),
+          rateLimit: await core.limiter.peek(`key:${k.id}`, limitFor(k)),
         };
-      }).filter((entry) => entry.totals.requests > 0 || entry.key.status === 'active');
+      }))).filter((entry) => entry.totals.requests > 0 || entry.key.status === 'active');
       return { hours, since, keys: perKey };
     },
 

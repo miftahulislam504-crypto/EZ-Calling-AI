@@ -1,4 +1,4 @@
-import { FIXED_IVR } from '../../common/platform.mjs';
+import { FIXED_IVR, languageKit } from '../../common/platform.mjs';
 
 const OUTCOME_OF = { 'call.no_answer': 'no_answer', 'call.busy': 'busy', 'call.failed': 'failed', 'call.rejected': 'failed', 'call.invalid_number': 'failed' };
 
@@ -22,14 +22,17 @@ export function createWorkflowCallFlow(core, st, helpers) {
   function instructionsFrom(call, account, plan, route = null) {
     const snap = call.snapshot;
     const out = [];
+    const lang = snap.language ?? 'bn';
     const speak = (item) => {
       if (!account.capabilities.supportsTts) return { error: 'The provider cannot speak text' };
-      return services.voiceStudio.sayInstruction(snap, item.system ? SYSTEM_LINES[item.system] : item.text, { voice: snap.voice });
+      // Phase 8 part 4: wording in the call's language when the box (or the platform) has it. Otherwise the Bangla wording is spoken, and the line says it is Bangla, so a provider never reads Bangla with another voice.
+      const line = item.system ? languageKit.systemLine(lang, item.system) : languageKit.translationFor(item.translations, lang);
+      return services.voiceStudio.sayInstruction(snap, line ?? (item.system ? SYSTEM_LINES[item.system] : item.text), { voice: snap.voice, ...(line ? {} : { language: 'bn' }) });
     };
     for (const item of plan) {
       if (item.type === 'say') { const r = speak(item); if (r.error) return r; out.push(...r.instructions); }
       else if (item.type === 'collect') {
-        const r = speak({ text: item.prompt }); if (r.error) return r;
+        const r = speak({ text: item.prompt, translations: item.translations }); if (r.error) return r;
         out.push({ type: 'collect_dtmf', digits: 1, validDigits: item.keys.join(''), timeoutSeconds: item.timeoutSeconds ?? FIXED_IVR.menuTimeoutSeconds, prompt: r.instructions });
       } else if (item.type === 'listen') out.push({ type: 'listen', timeoutSeconds: item.timeoutSeconds, maxSeconds: item.maxSeconds, language: 'bn-BD' });
       else if (item.type === 'transfer') {
@@ -59,7 +62,7 @@ export function createWorkflowCallFlow(core, st, helpers) {
       for (let i = 0; i < 3; i += 1) {
         const idx = plan.findIndex((p) => p.type === 'converse');
         if (idx < 0) break;
-        const began = await services.aiAgent.begin({ call, attempt, account, item: plan[idx] });
+        const began = services.languages.supportsAi(snap.language ?? 'bn') ? await services.aiAgent.begin({ call, attempt, account, item: plan[idx] }) : { ok: false }; // the assistant speaks Bangla only: other languages take the keypad menu
         if (began.ok) { plan.splice(idx, 1, ...began.plan); break; }
         step = await engine(call, { type: 'ai_result', result: 'unavailable', turns: 0 });
         plan = [...plan.slice(0, idx), ...step.plan];

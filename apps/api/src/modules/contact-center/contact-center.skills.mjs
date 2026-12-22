@@ -89,7 +89,7 @@ export function createSkills(core, { settings }) {
       const keys = new Set(cfg.defaultSkills.filter((k) => byKey(call.business_id, k) && !byKey(call.business_id, k).archived_at));
       const order = call.order_id ? services.orders.get(call.business_id, call.order_id) : null;
       const customer = call.customer_id ? services.customers.get(call.business_id, call.customer_id) : null;
-      const language = String(customer?.language ?? order?.customer_language ?? 'bn').toLowerCase().slice(0, 2);
+      const language = String(customer?.language ?? order?.customer_language ?? 'bn').toLowerCase().split(/[-_]/)[0];
       const langKey = `lang_${language}`;
       if (language !== 'bn' && byKey(call.business_id, langKey) && !byKey(call.business_id, langKey).archived_at) keys.add(langKey);
       return [...keys];

@@ -47,12 +47,14 @@ export function createMailService(core) {
       } finally { void row; }
     },
 
+    /** @param {any} [options] */
     list({ status, kind, limit = 100 } = {}) {
       return outbox.find((m) => (!status || m.status === status) && (!kind || m.kind === kind)).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, limit)
         .map((m) => ({ id: m.id, businessId: m.business_id, to: m.to_email, kind: m.kind, subject: m.subject, preview: m.body_preview, status: m.status, adapter: m.adapter, lastError: m.last_error, createdAt: m.created_at, sentAt: m.sent_at }));
     },
 
     /** What the sandbox adapter received, full text included. Tests and local work only: never exposed in staging or production. */
+    /** @param {any} [options] */
     sandboxInbox({ to } = {}) { return inbox.filter((m) => !to || m.to === to).slice().reverse(); },
     lastSandbox: (to, kind) => [...inbox].reverse().find((m) => m.to === to && (!kind || m.kind === kind)) ?? null,
 

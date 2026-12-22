@@ -123,6 +123,7 @@ export function createDispositions(core, { settings }) {
     },
 
     /** Calls this agent took that still have no disposition. */
+    /** @param {any} businessId @param {any} agentId @param {any} [options] */
     missingFor(businessId, agentId, { sinceMs } = {}) {
       const since = sinceMs ? new Date(sinceMs).toISOString() : '';
       return transfers.find((t) => t.business_id === businessId && t.agent_id === agentId && ['connected', 'completed'].includes(t.status) && t.offered_at >= since)

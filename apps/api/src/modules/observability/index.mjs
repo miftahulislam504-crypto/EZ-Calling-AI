@@ -39,6 +39,8 @@ export function createObservabilityModule(core) {
       {
         method: 'GET', path: '/health/ready', summary: 'Readiness probe (dependency checks)', tags: ['Operations'], auth: 'public', raw: true,
         async handler({ req }) {
+          // A draining instance is not ready, so the load balancer sends new traffic to the others while this one finishes what it has.
+          if (core.draining) return { status: 503, body: { status: 'draining' } };
           const report = await health.ready();
           const detailed = authorizedForDetail(req);
           return { status: report.status === 'down' ? 503 : 200, body: detailed ? report : { status: report.status } };
@@ -64,6 +66,7 @@ export function createObservabilityModule(core) {
               components: Object.fromEntries(Object.entries(report.checks).map(([name, c]) => [name, { status: c.status, latencyMs: c.latencyMs }])),
               queue: { driver: config.queue.driver, waiting: stats.waiting, delayed: stats.delayed, active: stats.active, dead: stats.dead },
               store: { driver: config.store.driver },
+              coordination: { driver: config.coordination.driver, ...(core.coordinator.status ? { degraded: core.coordinator.status().degraded } : {}) },
             },
           };
         },

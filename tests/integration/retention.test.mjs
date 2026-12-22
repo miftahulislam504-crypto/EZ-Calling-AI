@@ -36,6 +36,9 @@ test('the purge redacts old personal data and keeps the history, usage and recen
     const v = await setupVoice(t);
     await v.place(1, { customer: { name: 'Old Customer', phone: '+8801712345671', language: 'bn' } });
     await v.advance(61);
+    // The scheduled purge becomes due with the clock jump below and the queue's own timer could run it between the preview and the manual
+    // run, leaving nothing to preview. It is switched off here; the scheduled path is checked at the end of this test through runDue().
+    t.app.core.queue.process('ops.retention', async () => {});
     const attemptsBefore = t.app.core.db.table('call_attempts').count((a) => a.business_id === v.businessId);
     const ledgerBefore = t.app.core.db.table('usage_records').count((r) => r.business_id === v.businessId);
     t.clock.advance(400 * DAY); await keepSessions(t);

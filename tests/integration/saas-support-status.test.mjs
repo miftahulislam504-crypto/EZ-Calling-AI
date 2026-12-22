@@ -148,7 +148,7 @@ test('the developer portal data: the API description is built from the live rout
     const all = (await anon.get('/public/openapi.json?scope=all', { auth: false })).json;
     assert.ok(Object.keys(all.paths).length > Object.keys(spec.paths).length * 5); assert.ok(all.paths['/businesses/{businessId}/billing'].get);
     const log = (await anon.get('/public/changelog', { auth: false })).json;
-    assert.equal(log.entries[0].version, '0.7.0'); assert.ok(log.policy.length >= 3);
+    assert.equal(log.entries[0].version, '0.8.0'); assert.ok(log.policy.length >= 3);
     const plans = (await anon.get('/public/plans', { auth: false })).json;
     assert.deepEqual(plans.items.map((p) => p.key), ['trial', 'starter', 'growth', 'business']); assert.equal(plans.currency, 'BDT');
     assert.equal(JSON.stringify(plans).includes('internal'), false, 'the internal plan is not advertised');

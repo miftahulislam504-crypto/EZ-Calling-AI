@@ -107,7 +107,7 @@ export function createWorkflowRuntime(core, store) {
         const campaign = ensureCampaign(defs.get(def.id));
         const call = services.calls.createWorkflowCall({
           campaign, customer, order, phone: customer.phone, correlationId: exec.correlation_id,
-          snapshot: { consentPurpose: def.purpose, workflow: { executionId: exec.id, versionId: version.id, nodeId: node.id, variables: spoken, greeting: node.config.greeting ?? '', spokenName: node.config.spokenName ?? '', callerId: node.config.callerId ?? '', providerAccountId: node.config.providerAccountId ?? '', transferNumber: firstTransferNumber(), priority: version.definition?.settings?.callPriority } },
+          snapshot: { consentPurpose: def.purpose, workflow: { executionId: exec.id, versionId: version.id, nodeId: node.id, variables: spoken, variablesBy: exec.context.variables?.spokenBy ?? {}, greeting: node.config.greeting ?? '', spokenName: node.config.spokenName ?? '', callerId: node.config.callerId ?? '', providerAccountId: node.config.providerAccountId ?? '', transferNumber: firstTransferNumber(), priority: version.definition?.settings?.callPriority } },
         });
         pending.callId = call.id; pending.callIds = [...(exec.context.callIds ?? []), call.id];
         return { status: 'placed', detail: { callId: call.id } };
@@ -229,7 +229,7 @@ export function createWorkflowRuntime(core, store) {
     if (execs.findOne((e) => e.definition_id === def.id && e.dedupe_key === dedupeKey)) return null;
     if (execs.findOne((e) => e.definition_id === def.id && e.subject_ref === subject.ref && !TERMINAL.has(e.status))) return null;
     const business = services.businesses.get(def.business_id);
-    const vars = buildVariables({ business, order, customer, data, nowMs: clock.nowMs() });
+    const vars = buildVariables({ business, order, customer, data, nowMs: clock.nowMs(), numberings: services.languages.enabledNumberings(def.business_id) });
     const stamp = now();
     const row = execs.insert({
       id: newId(), business_id: def.business_id, environment: def.environment, definition_id: def.id, version_id: version.id, version: version.version, status: startAtMs && startAtMs > clock.nowMs() ? 'WAITING' : 'RUNNING', trigger_type: trigger.type, trigger_ref: trigger.ref ?? null,

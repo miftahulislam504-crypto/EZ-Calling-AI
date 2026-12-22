@@ -39,6 +39,7 @@ export function createSupportService(core) {
   const service = {
     publicRequest,
     categories: SUPPORT_CATEGORIES,
+    /** @param {any} businessId @param {any} [options] */
     list: (businessId, { status } = {}) => requests.find((r) => r.business_id === businessId && (!status || r.status === status)).sort((a, b) => b.last_activity_at.localeCompare(a.last_activity_at)).map((r) => publicRequest(r)),
     get(businessId, id) { const r = owned(businessId, id); return { request: publicRequest(r), messages: thread(id, { internal: false }) }; },
 
@@ -84,6 +85,7 @@ export function createSupportService(core) {
     },
 
     // ---- platform side ------------------------------------------------------------------------------------------------------
+    /** @param {any} [options] */
     queue({ status, priority, overdue, assignedTo } = {}) {
       return requests.find((r) => (!status || r.status === status) && (!priority || r.priority === priority) && (assignedTo === undefined || r.assigned_to === assignedTo) && (!status && !['closed'].includes(r.status) || Boolean(status)))
         .map((r) => publicRequest(r, { internal: true })).filter((r) => !overdue || r.firstResponseOverdue)

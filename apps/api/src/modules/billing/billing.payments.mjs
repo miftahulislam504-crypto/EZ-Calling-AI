@@ -43,6 +43,7 @@ export function createPaymentsService(core, parts) {
     gateways: () => [...gateways.values()].map((g) => ({ key: g.key, label: g.label, live: g.live, available: g.live || !config.strict })),
     publicPayment,
     list: (businessId) => payments.find((p) => p.business_id === businessId).reverse().sort((a, b) => b.created_at.localeCompare(a.created_at)).map(publicPayment),
+    /** @param {any} [options] */
     listAll: ({ status } = {}) => payments.find((p) => !status || p.status === status).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 200).map((p) => ({ ...publicPayment(p), businessId: p.business_id, businessName: services.businesses.get(p.business_id)?.name ?? null })),
 
     // ---- wallet ----------------------------------------------------------------------------------------------------------

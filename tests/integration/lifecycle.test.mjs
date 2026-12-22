@@ -123,8 +123,9 @@ test('every registered route is documented, permissioned or explicitly public, a
     // Phase 3 adds two public routes: provider callbacks (authenticated by their signature) and signed audio links (authenticated by an expiring signature).
     // Phase 7 adds the public pages' data (status, plans, changelog, API description), the one-time-link flows (invitation preview and acceptance, email
     // verification, password reset: each authenticated by a single-use token), payment gateway callbacks (authenticated by the gateway signature) and the connector inbound address (authenticated by the connector's own signature or secret).
+    // Phase 8 part 4 adds one more public page's data: the SDK catalogue.
     assert.deepEqual(publicApi, [
-      'GET /auth/config', 'GET /media/audio/:audioId', 'GET /public/changelog', 'GET /public/openapi.json', 'GET /public/plans', 'GET /public/status',
+      'GET /auth/config', 'GET /media/audio/:audioId', 'GET /public/changelog', 'GET /public/openapi.json', 'GET /public/plans', 'GET /public/sdks', 'GET /public/status',
       'POST /auth/email/verify', 'POST /auth/login', 'POST /auth/mfa/verify', 'POST /auth/password/forgot', 'POST /auth/password/reset', 'POST /auth/register',
       'POST /connector-inbound/:connectorId', 'POST /invitations/accept-new', 'POST /invitations/preview', 'POST /payment-webhooks/:gateway', 'POST /provider-webhooks/:accountId',
     ]);

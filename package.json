@@ -1,6 +1,6 @@
 {
   "name": "voice-automation-platform",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "EZ Calling AI: an API-first, multi-tenant voice automation platform.",
@@ -13,6 +13,7 @@
     "lint": "node scripts/lint.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "migrations:check": "node scripts/check-migrations.mjs",
+    "scale:plan": "node scripts/scale-plan.mjs",
     "openapi": "node scripts/generate-openapi.mjs",
     "start:api": "node apps/api/src/main.mjs",
     "start:dashboard": "node apps/dashboard/server.mjs",
@@ -27,7 +28,8 @@
     "ops:backup": "node infrastructure/scripts/phase4/backup.mjs",
     "ops:restore-drill": "node infrastructure/scripts/phase4/restore-drill.mjs",
     "ai:review-sheet": "node scripts/generate-ai-review.mjs",
-    "phase6:streaming-poc": "node infrastructure/scripts/phase6/streaming-poc.mjs"
+    "phase6:streaming-poc": "node infrastructure/scripts/phase6/streaming-poc.mjs",
+    "languages:review-sheet": "node scripts/generate-language-review.mjs"
   },
   "workspaces": [
     "apps/*",

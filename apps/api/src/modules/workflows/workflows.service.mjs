@@ -1,5 +1,5 @@
 import {
-  AppError, CONDITION_FIELDS, INBOUND_EVENTS, NODE_TYPES, OPERATORS, ROLES, SCHEDULE_MODES, TRIGGER_TYPES, VARIABLE_HELP, WORKFLOW_LIMITS, WORKFLOW_PURPOSES, WORKFLOW_SCHEMA_VERSION, WORKFLOW_TEMPLATES, WORKFLOW_VARIABLES,
+  AppError, CONDITION_FIELDS, INBOUND_EVENTS, LANGUAGE_CODES, NODE_TYPES, OPERATORS, ROLES, SCHEDULE_MODES, TRIGGER_TYPES, VARIABLE_HELP, WORKFLOW_LIMITS, WORKFLOW_PURPOSES, WORKFLOW_SCHEMA_VERSION, WORKFLOW_TEMPLATES, WORKFLOW_VARIABLES,
   autoLayout, describeRule, emptyDefinition, explore, newId, semanticHash, simulate, templateByKey, validateDefinition, validateRule,
 } from '../../common/platform.mjs';
 import { paginateNewest } from '../../common/pagination.mjs';
@@ -81,7 +81,7 @@ export function createWorkflowsService(core) {
   }
 
   function validateAll(d) {
-    const base = validateDefinition(d.draft, { eventTypes, roles: Object.values(ROLES) });
+    const base = validateDefinition(d.draft, { eventTypes, roles: Object.values(ROLES), languages: LANGUAGE_CODES });
     const extra = workspaceIssues(d.business_id, d.environment, d.draft);
     const issues = [...base.issues, ...extra];
     const errors = issues.filter((i) => i.level === 'error').length;
@@ -176,6 +176,15 @@ export function createWorkflowsService(core) {
         } else definition = autoLayout(emptyDefinition());
         const row = insertDef({ businessId, actorUser, environment, name: uniqueName(businessId, environment, name), description: finalDescription, purpose: finalPurpose, definition, templateKey: templateKey ?? null });
         await services.audit.record({ businessId, actor: { userId: actorUser.id }, action: 'workflow.created', targetType: 'workflow', targetId: row.id, metadata: { environment, template: templateKey ?? null } });
+        return service.get(businessId, row.id);
+      });
+    },
+
+    /** Phase 8 part 4: a workflow created from a shared definition (a marketplace install). It is a draft like any other and must pass the usual checks before it can be published. */
+    async createFromDefinition({ businessId, actorUser, environment, name, description, purpose, definition, source }) {
+      return db.transaction(async () => {
+        const row = insertDef({ businessId, actorUser, environment, name: uniqueName(businessId, environment, name), description, purpose, definition: autoLayout(structuredClone(definition)), templateKey: source ?? null });
+        await services.audit.record({ businessId, actor: { userId: actorUser.id }, action: 'workflow.created', targetType: 'workflow', targetId: row.id, metadata: { environment, template: null, source: source ?? null } });
         return service.get(businessId, row.id);
       });
     },
@@ -417,6 +426,9 @@ export function createWorkflowsService(core) {
       });
     },
     /** How many customers a rule matches today, with a few masked examples. */
+    /** Does a customer match a saved segment rule? Read-only, used by the insight views. */
+    segmentMatches(businessId, customer, rule) { return runtime.segmentMatches(businessId, customer, rule); },
+
     previewSegment(businessId, rule) {
       service._checkSegmentRule(rule);
       const examples = []; let total = 0;

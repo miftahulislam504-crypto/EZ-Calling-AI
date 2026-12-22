@@ -1,5 +1,5 @@
 import { numberToBanglaWords, spokenAmount, spokenItemSummary, spokenOrderNumber } from '../../common/bangla.mjs';
-import { DEFAULT_GREETING } from '../../common/platform.mjs';
+import { DEFAULT_GREETING, languageKit } from '../../common/platform.mjs';
 import { evaluateWindow, localParts, zonedTimeToUtcMs } from '../../common/time-zone.mjs';
 
 const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
@@ -24,7 +24,7 @@ const firstOf = (data, keys) => keys.map((k) => data?.[k]).find((x) => x !== und
 const timeOf = (value) => { const ms = Date.parse(String(value ?? '')); return Number.isFinite(ms) ? ms : null; };
 
 /** The values a prompt, a message or a ticket can use, once spoken (Bangla words) and once plain. Frozen into the run when it starts. */
-export function buildVariables({ business, order, customer, data, nowMs }) {
+export function buildVariables({ business, order, customer, data, nowMs, numberings = [] }) {
   const tz = business.timezone;
   const currency = String(data?.currency ?? order?.currency ?? 'BDT').toUpperCase();
   const amount = Number(data?.amount ?? data?.due_amount);
@@ -44,7 +44,18 @@ export function buildVariables({ business, order, customer, data, nowMs }) {
     item_summary: order ? (order.items ?? []).map((i) => `${i.name} x${i.quantity}`).join(', ') : '', total_amount: order ? plainMoney(order.total_minor, order.currency) : '',
     due_amount: amountMinor ? plainMoney(amountMinor, currency) : '', due_date: due ? local(due).slice(0, 10) : '', appointment_time: when ? local(when) : '', reference: reference ? String(reference) : '', callback_time: 'soon',
   };
-  return { spoken, plain };
+  const spokenBy = {};
+  if (numberings.includes('en')) {
+    const en = languageKit;
+    const day = (ms) => { const d = localParts(ms, tz); return d.dateKey === localParts(nowMs, tz).dateKey ? 'today' : d.dateKey === localParts(nowMs + 86_400_000, tz).dateKey ? 'tomorrow' : `${d.day} ${en.MONTHS_EN[d.month - 1]}`; };
+    const clock = (ms) => { const p = localParts(ms, tz); return en.spokenTimeEn(p.hour, p.minute); };
+    spokenBy.en = {
+      greeting: en.GREETINGS.en, business_name: business.name, customer_name: customer?.name ?? '', order_number: order ? en.spokenOrderNumberEn(order.external_order_id) : '',
+      item_summary: order ? en.spokenItemSummaryEn(order.items) : (Array.isArray(data?.items) ? en.spokenItemSummaryEn(data.items) : ''), total_amount: order ? en.spokenAmountEn(Number(order.total_minor), order.currency) : '',
+      due_amount: amountMinor ? en.spokenAmountEn(amountMinor, currency) : '', due_date: due ? day(due) : '', appointment_time: when ? `${day(when)} at ${clock(when)}` : '', reference: reference ? String(reference) : '', callback_time: 'shortly',
+    };
+  }
+  return { spoken, plain, ...(Object.keys(spokenBy).length ? { spokenBy } : {}) };
 }
 
 /** The event copy kept with a run: small, and without the customer's name, number or items (those live on the customer and the order). */

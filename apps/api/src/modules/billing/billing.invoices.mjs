@@ -32,6 +32,7 @@ export function createInvoicesService(core, parts) {
     getById: (id) => invoices.get(id),
     list: (businessId) => invoices.find((i) => i.business_id === businessId).reverse().sort((a, b) => b.issued_at.localeCompare(a.issued_at)).map((i) => publicInvoice(i)),
     detail(businessId, id) { const i = service.get(businessId, id); if (!i) throw new AppError('NOT_FOUND', 'Invoice not found'); return publicInvoice(i, true); },
+    /** @param {any} [options] */
     listAll({ status, businessId } = {}) {
       return invoices.find((i) => (!status || i.status === status) && (!businessId || i.business_id === businessId)).sort((a, b) => b.issued_at.localeCompare(a.issued_at)).map((i) => ({ ...publicInvoice(i), businessId: i.business_id, businessName: services.businesses.get(i.business_id)?.name ?? null }));
     },

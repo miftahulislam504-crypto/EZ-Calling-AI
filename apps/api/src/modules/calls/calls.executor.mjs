@@ -1,4 +1,5 @@
 import { CALL_ACTIVE_STATES, ProviderTimeoutError, newId, normalizePhone, randomToken } from '../../common/platform.mjs';
+import { numberingOf } from '../../common/spoken.mjs';
 import { startOfLocalDayMs } from '../../common/time-zone.mjs';
 
 const MINUTE_MS = 60_000;
@@ -125,9 +126,12 @@ export function createCallExecutor(core, st, wf, proc) {
         st.record(call, { type: 'check', source: 'platform', detail: { result: 'passed', checks: ['E-01', 'E-02', 'E-03', 'E-04', 'E-05', 'E-06', 'E-07', 'E-08', 'E-09', 'E-10'], skipped: test ? ['E-01', 'E-04', 'E-05'] : [] } });
         const pinOrder = order ?? (call.snapshot.sampleOrder ? { ...call.snapshot.sampleOrder } : null);
         const wfo = call.snapshot.workflow ?? null; // a workflow call carries its own spoken values and node settings, frozen when the call was created
-        const pinned = wfo
-          ? services.voiceStudio.pinFree({ businessId: call.business_id, variables: wfo.variables, businessName: business.name, spokenName: wfo.spokenName || campaign?.spoken_name, greeting: wfo.greeting || campaign?.greeting })
-          : services.voiceStudio.pin({ businessId: call.business_id, order: pinOrder, businessName: business.name, spokenName: campaign?.spoken_name, greeting: campaign?.greeting });
+        const language = services.languages.forCall(call); // Phase 8 part 4: the customer's language when the workspace enabled it (and, live, signed it off), else its fallback
+        const pinnedBase = wfo
+          ? services.voiceStudio.pinFree({ businessId: call.business_id, language, variables: wfo.variablesBy?.[numberingOf(language)] ?? wfo.variables, businessName: business.name, spokenName: wfo.spokenName || campaign?.spoken_name, greeting: wfo.greeting || campaign?.greeting })
+          : services.voiceStudio.pin({ businessId: call.business_id, language, order: pinOrder, businessName: business.name, spokenName: campaign?.spoken_name, greeting: campaign?.greeting });
+        // A running script experiment may swap one prompt of the fixed script for its other version. The draw is stable per call, so every retry hears the same wording. It never throws.
+        const pinned = services.insights ? services.insights.experiments.apply({ call, pinned: pinnedBase }) : pinnedBase;
         const snapshot = {
           ...call.snapshot, pinnedAt: stamp, flow: pinned.flow, language: pinned.language, prompts: pinned.prompts, variables: pinned.variables, hasOrderNumber: pinned.hasOrderNumber, pronunciations: pinned.pronunciations,
           transferNumber: wfo?.transferNumber || campaign?.transfer_number || null, callerId: wfo?.callerId || campaign?.caller_id || picked.account.caller_id || null, voice: campaign?.voice?.id ?? null, playTestNotice: Boolean(campaign?.settings?.playTestNotice),

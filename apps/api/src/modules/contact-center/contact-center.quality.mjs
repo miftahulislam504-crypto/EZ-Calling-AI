@@ -84,6 +84,7 @@ export function createQuality(core, { settings, dispositions }) {
 
     get(businessId, id) { const r = reviews.get(id); return r && r.business_id === businessId ? publicReview(r) : null; },
 
+    /** @param {any} businessId @param {any} [options] */
     list(businessId, { agentId, status, limit = 50 } = {}) {
       const rows = reviews.find((r) => r.business_id === businessId && (!agentId || r.agent_id === agentId) && (!status || r.status === status)).sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, limit);
       return { items: rows.map((r) => publicReview(r)) };
