@@ -34,3 +34,29 @@ groups:
         expr: sum(increase(app_errors_total[10m])) > 5
         labels: { severity: warn }
         annotations: { summary: "Unexpected application errors captured by the error reporter" }
+      # Phase 8 part 5: several instances and shared state
+      - alert: SharedStateDegraded
+        expr: max(coordination_degraded) == 1
+        for: 1m
+        labels: { severity: page }
+        annotations: { summary: "Redis is unreachable for shared state; each instance applies its share of the request limits" }
+      - alert: RequestsShed
+        expr: sum(increase(http_requests_shed_total[5m])) > 10
+        labels: { severity: warn }
+        annotations: { summary: "Requests refused with OVERLOADED; add instances or find the slow dependency" }
+      - alert: ApiInstanceDown
+        expr: up{job="voice-api"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations: { summary: "An API instance cannot be scraped" }
+      # These two need the standard exporters (postgres_exporter and redis_exporter) next to the database and cache.
+      - alert: DatabaseDown
+        expr: pg_up == 0
+        for: 1m
+        labels: { severity: page }
+        annotations: { summary: "PostgreSQL is down" }
+      - alert: CacheAndQueueDown
+        expr: redis_up == 0
+        for: 1m
+        labels: { severity: page }
+        annotations: { summary: "Redis is down: delayed calls and webhook deliveries are waiting" }

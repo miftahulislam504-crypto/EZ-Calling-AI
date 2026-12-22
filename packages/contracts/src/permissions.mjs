@@ -48,6 +48,8 @@ const RANK = Object.freeze({ business_owner: 0, business_admin: 1, campaign_mana
 export const PLATFORM_PERMISSIONS = Object.freeze([
   'platform.users.read', 'platform.users.manage', 'platform.businesses.read', 'platform.businesses.manage', 'platform.audit.read',
   'platform.billing.read', 'platform.billing.manage', 'platform.verifications.review', 'platform.support.manage', 'platform.status.manage',
+  'platform.marketplace.manage', // Phase 8 part 4: review and moderate marketplace listings
+  'platform.cluster.read', // Phase 8 part 5: running instances, shared state and queue health
 ]);
 
 export const BUSINESS_PERMISSIONS = Object.freeze([
@@ -73,6 +75,10 @@ export const BUSINESS_PERMISSIONS = Object.freeze([
   'routing.read', 'routing.manage', 'contactcenter.read', 'contactcenter.manage', 'quality.review', 'quality.read.own',
   // Phase 8 part 2: connectors and inbound webhooks
   'connectors.read', 'connectors.manage',
+  // Phase 8 part 3: advanced analytics and optimization (reading uses analytics.read; this one changes product groups, experiments and settings)
+  'insights.manage',
+  // Phase 8 part 4: sharing a workflow outward (marketplace.publish) and signing off a regional language for live calls (languages.manage). Browsing and installing use workflows.read and workflows.manage; language screens read with voice.read.
+  'marketplace.publish', 'languages.manage',
 ]);
 
 export const ALL_PERMISSIONS = Object.freeze([...PLATFORM_PERMISSIONS, ...BUSINESS_PERMISSIONS]);
@@ -86,7 +92,7 @@ export const ROLE_PERMISSIONS = Object.freeze({
   business_admin: ALL_BUSINESS.filter((p) => p !== 'billing.manage'),
   campaign_manager: [
     'business.read', 'campaigns.read', 'campaigns.manage', 'workflows.read', 'workflows.manage', 'workflows.publish',
-    'voice.read', 'voice.manage', 'events.read', 'calls.read', 'analytics.read', 'contactpolicy.read', 'settings.read', 'support.read', 'support.manage', 'connectors.read',
+    'voice.read', 'voice.manage', 'events.read', 'calls.read', 'analytics.read', 'contactpolicy.read', 'settings.read', 'support.read', 'support.manage', 'connectors.read', 'insights.manage',
   ],
   developer: [
     'business.read', 'apikeys.manage', 'webhooks.manage', 'integrations.read', 'integrations.manage', 'events.read', 'settings.read', 'support.read', 'support.manage',

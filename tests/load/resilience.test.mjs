@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { concurrencyCap, costSpike, providerOutage, providerRateLimit, queueAndWorkerLoss, queueBurst, webhookEndpointDown, writeContention } from './scenarios.mjs';
+import { concurrencyCap, costSpike, providerOutage, providerRateLimit, queueAndWorkerLoss, queueBurst, webhookEndpointDown, writeContention, clusterInstanceStop } from './scenarios.mjs';
 
 // Plan section 17.3: concurrent call capacity, queue burst, provider rate limit, database contention, Redis restart, worker crash, webhook endpoint
 // unavailable, provider outage, recovery time, cost spike. Sizes here are small so the suite stays fast; `node tests/load/run.mjs --orders 500` runs bigger.
@@ -71,4 +71,10 @@ test('write contention: many writers at once, repeated events collapse to one or
   const r = await writeContention({ requests: 120 });
   assert.equal(r.serverErrors, 0);
   assert.equal(r.ordersStored, r.distinctOrders); assert.equal(r.callsCreated, r.distinctOrders);
+});
+
+test('several instances: one is stopped half way and the others finish every call once', async () => {
+  const r = await clusterInstanceStop({ orders: 36, instances: 3 });
+  assert.equal(r.openCalls, 0); assert.equal(r.callsDialedOnce, 36); assert.equal(r.duplicateDials, 0); assert.equal(r.confirmed, 36);
+  assert.ok((r.jobsByInstance['api-2'] ?? 0) > 0 && (r.jobsByInstance['api-3'] ?? 0) > 0, JSON.stringify(r.jobsByInstance));
 });

@@ -70,7 +70,7 @@ export async function advance({ definition, state, input = null, effects, nowMs 
         const used = s.dtmfRepeats[node.id] ?? 0;
         if (used < (node.config.maxRepeats ?? 1)) {
           s.dtmfRepeats[node.id] = used + 1;
-          plan.push({ type: 'say', system: digit ? 'invalid_input' : 'no_input' }, { type: 'collect', node: node.id, prompt: node.config.prompt, keys, timeoutSeconds: node.config.timeoutSeconds ?? 8 });
+          plan.push({ type: 'say', system: digit ? 'invalid_input' : 'no_input' }, { type: 'collect', node: node.id, prompt: node.config.prompt, ...(node.config.translations ? { translations: node.config.translations } : {}), keys, timeoutSeconds: node.config.timeoutSeconds ?? 8 });
           note(node, 'resumed', 'repeat', { reason: digit ? 'wrong key' : 'no key', pressed: digit || null }); result.status = 'in_call'; return { state: s, trace, plan, ...result };
         }
         s.waiting = null; note(node, 'resumed', 'no_valid_input', { pressed: digit || null }); leave(node, 'no_valid_input');
@@ -131,21 +131,21 @@ export async function advance({ definition, state, input = null, effects, nowMs 
           if (placed.status === 'blocked') { s.lastCallResult = 'blocked'; note(node, 'completed', 'blocked', { reason: placed.reason ?? null }); leave(node, 'blocked'); break; }
           s.waiting = { kind: 'call', nodeId: node.id }; note(node, 'waiting', null, placed.detail ?? { dialing: true }); result.status = 'calling'; break;
         }
-        case 'voice_prompt': plan.push({ type: 'say', node: node.id, text: c.text }); note(node, 'completed', 'next', null); leave(node, 'next'); break;
+        case 'voice_prompt': plan.push({ type: 'say', node: node.id, text: c.text, ...(c.translations ? { translations: c.translations } : {}) }); note(node, 'completed', 'next', null); leave(node, 'next'); break;
         case 'dtmf_input': {
           const keys = (c.keys ?? []).map((k) => k.digit);
-          plan.push({ type: 'collect', node: node.id, prompt: c.prompt, keys, timeoutSeconds: c.timeoutSeconds ?? 8 });
+          plan.push({ type: 'collect', node: node.id, prompt: c.prompt, ...(c.translations ? { translations: c.translations } : {}), keys, timeoutSeconds: c.timeoutSeconds ?? 8 });
           s.waiting = { kind: 'dtmf', nodeId: node.id }; note(node, 'waiting', null, { keys }); result.status = 'in_call'; break;
         }
         case 'ai_conversation':
           plan.push({ type: 'converse', node: node.id, goal: c.goal ?? 'order_support', maxTurns: c.maxTurns ?? 8, maxSeconds: c.maxSeconds ?? 180 });
           s.waiting = { kind: 'ai', nodeId: node.id }; note(node, 'waiting', null, { goal: c.goal ?? 'order_support' }); result.status = 'in_call'; break;
         case 'agent_transfer':
-          if (c.announce) plan.push({ type: 'say', node: node.id, text: c.announce });
+          if (c.announce) plan.push({ type: 'say', node: node.id, text: c.announce, ...(c.translations ? { translations: c.translations } : {}) });
           plan.push({ type: 'transfer', node: node.id, number: c.transferNumber || null });
           s.waiting = { kind: 'transfer', nodeId: node.id }; note(node, 'waiting', null, null); result.status = 'in_call'; break;
         case 'end_call':
-          if (c.goodbye) plan.push({ type: 'say', node: node.id, text: c.goodbye });
+          if (c.goodbye) plan.push({ type: 'say', node: node.id, text: c.goodbye, ...(c.translations ? { translations: c.translations } : {}) });
           plan.push({ type: 'hangup' });
           s.waiting = { kind: 'call_end', nodeId: node.id }; s.after = { to: edgeTarget(definition, node.id, 'next'), outcome: 'completed' }; note(node, 'completed', 'next', null); result.status = 'in_call'; break;
         case 'retry': {

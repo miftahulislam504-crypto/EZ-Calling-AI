@@ -8,7 +8,7 @@ export const KIT_LIMITS = Object.freeze({
 const BAD = new Set(['__proto__', 'constructor', 'prototype']);
 const SEGMENT = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 
-/** @returns {(string | number | '*')[] | null} null when the path is not valid */
+/** @param {string} path @param {{ maxDepth?: number, allowIndex?: boolean }} [options] @returns {(string | number | '*')[] | null} null when the path is not valid */
 export function parsePath(path, { maxDepth = KIT_LIMITS.maxReadDepth, allowIndex = true } = {}) {
   if (typeof path !== 'string' || path.length === 0 || path.length > 200) return null;
   const out = [];

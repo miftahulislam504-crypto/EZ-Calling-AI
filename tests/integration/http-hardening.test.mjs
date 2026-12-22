@@ -95,7 +95,7 @@ test('health: liveness is always ok, readiness reflects dependencies and hides d
     const ready = await c.raw('GET', '/health/ready', { auth: false });
     assert.deepEqual(ready.json, { status: 'ok' });
     const detail = await c.raw('GET', '/health/ready', { auth: false, headers: { authorization: 'Bearer metrics-secret-token' } });
-    assert.deepEqual(Object.keys(detail.json.checks).sort(), ['queue', 'storage', 'store']);
+    assert.deepEqual(Object.keys(detail.json.checks).sort(), ['coordination', 'queue', 'storage', 'store']);
     // A failing dependency turns readiness into 503 while liveness stays ok.
     const original = t.app.core.db.ping;
     t.app.core.db.ping = async () => { throw new Error('connection refused'); };
@@ -141,8 +141,8 @@ test('system status needs sign-in and reports components without internal errors
     await c.register('status@example.com');
     const r = await c.get('/system/status');
     assert.equal(r.json.status, 'ok');
-    assert.deepEqual(Object.keys(r.json.components).sort(), ['queue', 'storage', 'store']);
-    assert.equal(r.json.version, '0.7.0');
+    assert.deepEqual(Object.keys(r.json.components).sort(), ['coordination', 'queue', 'storage', 'store']);
+    assert.equal(r.json.version, '0.8.0');
   } finally { await t.close(); }
 });
 

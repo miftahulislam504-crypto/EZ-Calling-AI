@@ -29,6 +29,7 @@ export const ERROR_CODES = Object.freeze({
   LOGIN_LOCKED: { status: 429, title: 'Too many failed attempts. Try again later' },
   INTERNAL: { status: 500, title: 'An unexpected error occurred' },
   SERVICE_UNAVAILABLE: { status: 503, title: 'The service is temporarily unavailable' },
+  OVERLOADED: { status: 503, title: 'The server is busy, try again in a moment' }, // Phase 8 part 5: load shedding on one instance
 });
 
 /** @typedef {keyof typeof ERROR_CODES} ErrorCode */

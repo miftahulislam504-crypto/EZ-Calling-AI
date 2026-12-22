@@ -4,6 +4,7 @@
 // What this measures: the platform's own logic (scheduling, limits, idempotency, recovery) in one process, on the in-memory store, with a simulated
 // provider and a simulated clock. What it cannot measure: the real network, PostgreSQL connection pools, Redis, or a real provider's limits. Those
 // need the staging stack (docs/phase-4/launch-acceptance.md, "Needs the real environment").
+import { startCluster, setupClusterWorkspace } from '../helpers/cluster-fixtures.mjs';
 import { performance } from 'node:perf_hooks';
 import { setupVoice, startVoiceApp, sampleEvent, sampleOrder, settle } from '../helpers/voice-fixtures.mjs';
 import { startTestApp } from '../helpers/test-app.mjs';
@@ -200,4 +201,35 @@ export async function writeContention({ requests = 120 } = {}) {
     const byStatus = {}; for (const r of results) byStatus[r.status] = (byStatus[r.status] ?? 0) + 1;
     return { scenario: 'write contention', requests, distinctOrders: requests / 2, byStatus, serverErrors: results.filter((r) => r.status >= 500).length, ordersStored: rows(t, 'orders').length, callsCreated: rows(t, 'calls').length, realMs: ms(from) };
   } finally { await t.close(); }
+}
+
+/** Phase 8 part 5: several instances share the work; one of them is stopped half way (a deployment or a crash after draining). */
+export async function clusterInstanceStop({ orders = 120, instances = 3 } = {}) {
+  const cluster = await startCluster({ instances });
+  try {
+    const s = await setupClusterWorkspace(cluster);
+    const startedAt = Date.now();
+    for (let at = 0; at < orders; at += 12) {
+      await Promise.all(Array.from({ length: Math.min(12, orders - at) }, (_, k) => s.place(s.apis[(at + k) % instances], at + k + 1)));
+    }
+    const acceptMs = Date.now() - startedAt;
+    await s.advance(61);
+    const openCalls = () => s.rows('calls', (c) => !c.final_outcome).length;
+    const openBeforeStop = openCalls();
+    await cluster.nodes[0].close();
+    const left = cluster.nodes.slice(1);
+    let minutes = 0;
+    while (openCalls() > 0 && minutes < 90) {
+      cluster.clock.advance(60_000); minutes += 1;
+      for (const n of left) await n.services.calls.tick();
+      await cluster.queue.base.idle();
+      for (const n of left) { await s.sandbox(n).idle(); await settle(n); }
+    }
+    const calls = s.rows('calls'); const attempts = s.rows('call_attempts');
+    return {
+      instances, orders, acceptMs, openBeforeStop, openCalls: openCalls(), recoveryMinutes: minutes,
+      callsDialedOnce: new Set(attempts.map((a) => a.call_id)).size, duplicateDials: attempts.length - new Set(attempts.map((a) => a.call_id)).size,
+      confirmed: calls.filter((c) => c.final_outcome === 'confirmed').length, jobsByInstance: { ...cluster.queue.handled },
+    };
+  } finally { await cluster.close(); }
 }

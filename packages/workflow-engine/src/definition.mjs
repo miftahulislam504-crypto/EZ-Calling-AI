@@ -6,6 +6,7 @@ import { validateRule } from './conditions.mjs';
 import { checkTemplateText } from './text.mjs';
 
 const isObject = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const SPEAKING_BOXES = ['voice_prompt', 'dtmf_input', 'end_call', 'agent_transfer'];
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const LOCAL_DATETIME = /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/;
 const KEY_DIGIT = /^[0-9*#]$/;
@@ -39,6 +40,16 @@ function checkText(issues, node, key, text, { required = false, max = WORKFLOW_L
 function checkNodeConfig(node, issues, ctx) {
   const c = node.config ?? {};
   const at = (code, message, path) => issues.push(issue('error', code, message, { nodeId: node.id, path }));
+  // Phase 8 part 4: a box that speaks may carry wording for other languages beside its Bangla wording, as { en: '...', syl: '...' }.
+  if (c.translations !== undefined && c.translations !== null) {
+    if (!SPEAKING_BOXES.includes(node.type)) at('translations_unused', 'Only boxes that speak can have translations', 'translations');
+    else if (!isObject(c.translations)) at('translations_shape', 'Translations must be a list of languages with their wording', 'translations');
+    else for (const [code, text] of Object.entries(c.translations)) {
+      if (!/^[a-z]{2,3}$/.test(code) || code === 'bn' || (ctx.languages && !ctx.languages.includes(code))) at('translations_language', `${code} is not a language you can add wording for. Bangla is the box's own wording`, `translations.${code}`);
+      else if (typeof text !== 'string') at('translations_text', `The ${code} wording must be text`, `translations.${code}`);
+      else checkText(issues, node, `translations.${code}`, text, { label: `The ${code} wording` });
+    }
+  }
   switch (node.type) {
     case 'trigger': {
       const t = TRIGGER_TYPES[c.trigger];
@@ -151,11 +162,11 @@ const DEFAULT_ROLES = ['business_owner', 'business_admin', 'campaign_manager', '
 /**
  * Validate a definition. Errors block publishing; warnings are shown but allowed.
  * @param {any} definition
- * @param {{ eventTypes?: string[], roles?: string[] }} [options]
+ * @param {{ eventTypes?: readonly string[], roles?: readonly string[], languages?: readonly string[] }} [options]
  */
 export function validateDefinition(definition, options = {}) {
   const issues = [];
-  const ctx = { eventTypes: options.eventTypes ?? null, roles: options.roles ?? DEFAULT_ROLES, nodeById: new Map() };
+  const ctx = { eventTypes: options.eventTypes ?? null, roles: options.roles ?? DEFAULT_ROLES, languages: options.languages ?? null, nodeById: new Map() };
   const stop = () => ({ ok: false, issues, scopes: {}, stats: { nodes: 0, edges: 0 } });
   if (!isObject(definition)) { issues.push(issue('error', 'shape', 'The workflow is not an object')); return stop(); }
   if (definition.schemaVersion !== WORKFLOW_SCHEMA_VERSION) issues.push(issue('error', 'schema_version', `Only schema version ${WORKFLOW_SCHEMA_VERSION} is supported`));
@@ -248,9 +259,10 @@ export function validateDefinition(definition, options = {}) {
   }
   // compliance (plan 15.2): every call must say who is calling before anything else
   for (const node of valid.filter((n) => n.type === 'place_call')) {
-    let id = out.get(node.id)?.get('answered'); let hops = 0; let first = null;
-    while (id && hops++ < 10) { const n = ctx.nodeById.get(id); if (n.type === 'voice_prompt') { first = n.config?.text; break; } if (n.type === 'dtmf_input') { first = n.config?.prompt; break; } if (n.type === 'ai_conversation') { first = '{business_name}'; break; } if (n.type === 'condition') { id = out.get(id)?.get('true'); continue; } break; }
+    let id = out.get(node.id)?.get('answered'); let hops = 0; let first = null; let firstNode = null;
+    while (id && hops++ < 10) { const n = ctx.nodeById.get(id); if (n.type === 'voice_prompt') { first = n.config?.text; firstNode = n; break; } if (n.type === 'dtmf_input') { first = n.config?.prompt; firstNode = n; break; } if (n.type === 'ai_conversation') { first = '{business_name}'; break; } if (n.type === 'condition') { id = out.get(id)?.get('true'); continue; } break; }
     if (first !== null && !String(first).includes('{business_name}')) issues.push(issue('error', 'call_identity', 'The first thing the customer hears must name the business. Add {business_name} to the opening prompt', { nodeId: node.id }));
+    for (const [code, text] of Object.entries(firstNode?.config?.translations ?? {})) if (typeof text === 'string' && text.trim() && !text.includes('{business_name}')) issues.push(issue('error', 'call_identity', `The ${code} opening wording must name the business too. Add {business_name} to it`, { nodeId: firstNode.id, path: `translations.${code}` }));
   }
   // Phase 6: the keypad menu stays the sure way through. When the assistant cannot start, the call follows "AI not available", or the hand-off path if that is not connected.
   for (const node of valid.filter((n) => n.type === 'ai_conversation')) {

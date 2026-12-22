@@ -137,6 +137,17 @@ model businesses {
   wait_queue_entries         wait_queue_entries[]
   quality_reviews            quality_reviews[]
   connectors                 connectors[]
+  product_groups             product_groups[]
+  insight_settings           insight_settings[]
+  experiments                experiments[]
+  experiment_assignments     experiment_assignments[]
+  anomalies                  anomalies[]
+  marketplace_installs         marketplace_installs[]
+  marketplace_reviews          marketplace_reviews[]
+  marketplace_reports          marketplace_reports[]
+  workspace_languages          workspace_languages[]
+  language_settings            language_settings[]
+  marketplace_published        marketplace_listings[]
   connector_requests         connector_requests[]
   connector_deliveries       connector_deliveries[]
 }
@@ -2219,4 +2230,285 @@ model connector_deliveries {
 
   @@unique([connector_id, outbox_event_id, rule_id])
   @@index([business_id, created_at])
+}
+
+model product_groups {
+  id                         String @id @db.Uuid
+  business_id                String @db.Uuid
+  name                       String
+  rules                      Json @default("[]")
+  created_by                 String? @db.Uuid
+  created_at                 DateTime @db.Timestamptz(6)
+  updated_at                 DateTime @db.Timestamptz(6)
+  archived_at                DateTime? @db.Timestamptz(6)
+
+  business                   businesses @relation(fields: [business_id], references: [id], onDelete: Cascade)
+
+  @@unique([business_id, name])
+}
+
+model insight_settings {
+  id                         String @id @db.Uuid
+  business_id                String @db.Uuid
+  sensitivity                String @default("normal")
+  anomaly_scan_enabled       Boolean @default(true)
+  notify_on_anomaly          Boolean @default(true)
+  min_sample_best_time       Int @default(30)
+  min_sample_retry_gap       Int @default(20)
+  updated_by                 String? @db.Uuid
+  created_at                 DateTime @db.Timestamptz(6)
+  updated_at                 DateTime @db.Timestamptz(6)
+
+  business                   businesses @relation(fields: [business_id], references: [id], onDelete: Cascade)
+
+  @@unique([business_id])
+}
+
+model experiments {
+  id                         String @id @db.Uuid
+  business_id                String @db.Uuid
+  environment                String
+  name                       String
+  slot                       String
+  language                   String @default("bn")
+  campaign_id                String? @db.Uuid
+  control_script_id          String @db.Uuid
+  challenger_script_id       String @db.Uuid
+  split_percent              Int @default(50)
+  target_per_arm             Int @default(200)
+  status                     String @default("draft")
+  started_at                 DateTime? @db.Timestamptz(6)
+  ended_at                   DateTime? @db.Timestamptz(6)
+  stop_reason                String?
+  winner                     String?
+  result                     Json?
+  note                       String?
+  created_by                 String? @db.Uuid
+  created_at                 DateTime @db.Timestamptz(6)
+  updated_at                 DateTime @db.Timestamptz(6)
+
+  business                   businesses @relation(fields: [business_id], references: [id], onDelete: Cascade)
+
+  @@unique([business_id, environment, name])
+  @@index([business_id, status])
+}
+
+model experiment_assignments {
+  id                         String @id @db.Uuid
+  business_id                String @db.Uuid
+  experiment_id              String @db.Uuid
+  call_id                    String @db.Uuid
+  variant                    String
+  script_id                  String @db.Uuid
+  assigned_at                DateTime @db.Timestamptz(6)
+
+  business                   businesses @relation(fields: [business_id], references: [id], onDelete: Cascade)
+
+  @@unique([experiment_id, call_id])
+  @@index([business_id, call_id])
+}
+
+model anomalies {
+  id                         String @id @db.Uuid
+  business_id                String @db.Uuid
+  environment                String
+  metric                     String
+  scope_type                 String
+  scope_id                   String?
+  scope_label                String
+  severity                   String
+  status                     String @default("open")
+  measure                    Json @default("{}")
+  sample_size                Int @default(0)
+  window_start               DateTime @db.Timestamptz(6)
+  window_end                 DateTime @db.Timestamptz(6)
+  first_detected_at          DateTime @db.Timestamptz(6)
+  last_detected_at           DateTime @db.Timestamptz(6)
+  detections                 Int @default(1)
+  clean_scans                Int @default(0)
+  acknowledged_by            String? @db.Uuid
+  acknowledged_at            DateTime? @db.Timestamptz(6)
+  resolved_at                DateTime? @db.Timestamptz(6)
+  resolution                 String?
+  note                       String?
+  created_at                 DateTime @db.Timestamptz(6)
+  updated_at                 DateTime @db.Timestamptz(6)
+
+  business                   businesses @relation(fields: [business_id], references: [id], onDelete: Cascade)
+
+  @@index([business_id, status])
+}
+
+// ---- Phase 8 part 4: workflow marketplace and regional language support
+model marketplace_listings {
+  id                         String @id @db.Uuid
+  slug                       String
+  kind                       String
+  publisher_type             String
+  publisher_business_id      String? @db.Uuid
+  publisher_name             String
+  title                      String
+  summary                    String
+  description                String?
+  category                   String @default("other")
+  tags                       Json @default("[]")
+  languages                  Json @default("[\"bn\"]")
+  purpose                    String @default("transactional")
+  visibility                 String @default("public")
+  share_code                 String?
+  status                     String @default("in_review")
+  latest_version             Int @default(0)
+  install_count              Int @default(0)
+  rating_sum                 Int @default(0)
+  rating_count               Int @default(0)
+  featured                   Boolean @default(false)
+  open_report_count          Int @default(0)
+  hidden_for_reports         Boolean @default(false)
+  decision_note              String?
+  decided_by                 String? @db.Uuid
+  decided_at                 DateTime? @db.Timestamptz(6)
+  created_by                 String? @db.Uuid
+  created_at                 DateTime @db.Timestamptz(6)
+  updated_at                 DateTime @db.Timestamptz(6)
+  published_at               DateTime? @db.Timestamptz(6)
+  delisted_at                DateTime? @db.Timestamptz(6)
+
+  publisher                  businesses? @relation(fields: [publisher_business_id], references: [id], onDelete: SetNull)
+
+  @@unique([slug])
+  @@unique([share_code])
+  @@index([status, category])
+  @@index([publisher_business_id])
+}
+
+model marketplace_versions {
+  id                         String @id @db.Uuid
+  listing_id                 String @db.Uuid
+  version                    Int
+  status                     String @default("in_review")
+  definition                 Json
+  parameters                 Json @default("[]")
+  requirements               Json @default("[]")
+  scan                       Json @default("{}")
+  hash                       String
+  changelog                  String?
+  box_count                  Int @default(0)
+  created_by                 String? @db.Uuid
+  created_at                 DateTime @db.Timestamptz(6)
+  decided_by                 String? @db.Uuid
+  decided_at                 DateTime? @db.Timestamptz(6)
+  decision_note              String?
+  published_at               DateTime? @db.Timestamptz(6)
+
+  listing                    marketplace_listings @relation(fields: [listing_id], references: [id], onDelete: Cascade)
+
+  @@unique([listing_id, version])
+  @@index([listing_id, status])
+}
+
+model marketplace_installs {
+  id                         String @id @db.Uuid
+  business_id                String @db.Uuid
+  listing_id                 String @db.Uuid
+  version_id                 String @db.Uuid
+  version                    Int
+  kind                       String
+  environment                String
+  workflow_id                String? @db.Uuid
+  script_ids                 Json @default("[]")
+  parameters                 Json @default("{}")
+  source                     String @default("install")
+  previous_install_id        String? @db.Uuid
+  installed_by               String? @db.Uuid
+  installed_at               DateTime @db.Timestamptz(6)
+
+  business                   businesses @relation(fields: [business_id], references: [id], onDelete: Cascade)
+  listing                    marketplace_listings @relation(fields: [listing_id], references: [id], onDelete: Cascade)
+
+  @@index([business_id, listing_id])
+}
+
+model marketplace_reviews {
+  id                         String @id @db.Uuid
+  listing_id                 String @db.Uuid
+  business_id                String @db.Uuid
+  rating                     Int
+  body                       String?
+  status                     String @default("visible")
+  hidden_reason              String?
+  hidden_by                  String? @db.Uuid
+  created_by                 String? @db.Uuid
+  created_at                 DateTime @db.Timestamptz(6)
+  updated_at                 DateTime @db.Timestamptz(6)
+
+  business                   businesses @relation(fields: [business_id], references: [id], onDelete: Cascade)
+  listing                    marketplace_listings @relation(fields: [listing_id], references: [id], onDelete: Cascade)
+
+  @@unique([listing_id, business_id])
+  @@index([listing_id, status])
+}
+
+model marketplace_reports {
+  id                         String @id @db.Uuid
+  listing_id                 String @db.Uuid
+  business_id                String @db.Uuid
+  reason                     String
+  detail                     String?
+  status                     String @default("open")
+  resolved_by                String? @db.Uuid
+  resolved_at                DateTime? @db.Timestamptz(6)
+  resolution_note            String?
+  created_by                 String? @db.Uuid
+  created_at                 DateTime @db.Timestamptz(6)
+
+  business                   businesses @relation(fields: [business_id], references: [id], onDelete: Cascade)
+  listing                    marketplace_listings @relation(fields: [listing_id], references: [id], onDelete: Cascade)
+
+  @@index([listing_id, status])
+  @@index([status])
+}
+
+model workspace_languages {
+  id                         String @id @db.Uuid
+  business_id                String @db.Uuid
+  code                       String
+  enabled                    Boolean @default(true)
+  review_state               String @default("needs_review")
+  reviewed_by                String? @db.Uuid
+  reviewer_name              String?
+  reviewed_at                DateTime? @db.Timestamptz(6)
+  review_note                String?
+  created_at                 DateTime @db.Timestamptz(6)
+  updated_at                 DateTime @db.Timestamptz(6)
+
+  business                   businesses @relation(fields: [business_id], references: [id], onDelete: Cascade)
+
+  @@unique([business_id, code])
+}
+
+model language_settings {
+  id                         String @id @db.Uuid
+  business_id                String @db.Uuid
+  default_language           String @default("bn")
+  use_customer_language      Boolean @default(true)
+  updated_by                 String? @db.Uuid
+  created_at                 DateTime @db.Timestamptz(6)
+  updated_at                 DateTime @db.Timestamptz(6)
+
+  business                   businesses @relation(fields: [business_id], references: [id], onDelete: Cascade)
+
+  @@unique([business_id])
+}
+
+model auth_lockouts {
+  id                         String @id @db.Uuid
+  key_hash                   String
+  failure_count              Int @default(0)
+  locked_until               DateTime? @db.Timestamptz(6)
+  last_failure_at            DateTime @db.Timestamptz(6)
+  created_at                 DateTime @db.Timestamptz(6)
+  updated_at                 DateTime @db.Timestamptz(6)
+
+  @@unique([key_hash])
+  @@index([last_failure_at])
 }

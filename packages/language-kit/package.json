@@ -1,0 +1,8 @@
+{
+  "name": "@vap/language-kit",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure language kit: English spoken numbers, prompt packs for English and three regional varieties, platform lines, language fallback and workflow translations (plan sections 1, 5.5, 20 Phase 8). No I/O.",
+  "main": "src/index.mjs"
+}

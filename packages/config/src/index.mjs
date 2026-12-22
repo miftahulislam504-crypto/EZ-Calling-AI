@@ -54,6 +54,13 @@ export function loadConfig(env = process.env) {
   if (storeDriver === 'postgres' && !env.DATABASE_URL) problems.push('DATABASE_URL is required when STORE_DRIVER=postgres');
   if (queueDriver === 'bullmq' && !env.REDIS_URL) problems.push('REDIS_URL is required when QUEUE_DRIVER=bullmq');
 
+  // Phase 8 part 5: high availability. Shared state (rate counters, sign-in lockouts, leases, who is running) lives in Redis when
+  // several API instances run; the memory driver counts in one process only.
+  const coordinationDriver = oneOf('COORDINATION_DRIVER', ['memory', 'redis'], queueDriver === 'bullmq' ? 'redis' : 'memory');
+  if (coordinationDriver === 'redis' && !env.REDIS_URL) problems.push('REDIS_URL is required when COORDINATION_DRIVER=redis');
+  if (strict && coordinationDriver !== 'redis' && !allowNonDurable) problems.push('COORDINATION_DRIVER must be redis in staging and production (set ALLOW_NON_DURABLE_STORE=true only for a throwaway dry run)');
+  const clusterInstances = numeric('CLUSTER_INSTANCES', 1, { min: 1, max: 64 });
+
   // Application secret: 32 random bytes, base64. Generated only for local and test runs.
   let secretKey;
   let secretKeyEphemeral = false;
@@ -86,6 +93,16 @@ export function loadConfig(env = process.env) {
   const storageDriver = oneOf('STORAGE_DRIVER', ['memory', 'local', 's3'], appEnv === 'test' ? 'memory' : 'local');
   if (strict && storageDriver !== 's3' && !allowNonDurable) problems.push('STORAGE_DRIVER must be s3 in staging and production (set ALLOW_NON_DURABLE_STORE=true only for a throwaway dry run)');
 
+  // A generated key is different in every process: one instance could not read the provider and webhook secrets another one sealed.
+  if (clusterInstances > 1 && secretKeyEphemeral) problems.push('APP_SECRET_KEY must be set, the same on every instance, when CLUSTER_INSTANCES is above 1');
+  // More than one API instance needs a store, a queue, a coordinator and an object store that all of them can reach. Tests simulate several instances with shared objects instead.
+  if (clusterInstances > 1 && appEnv !== 'test') {
+    if (storeDriver !== 'postgres') problems.push('CLUSTER_INSTANCES above 1 needs STORE_DRIVER=postgres: the memory and file stores belong to one process');
+    if (queueDriver !== 'bullmq') problems.push('CLUSTER_INSTANCES above 1 needs QUEUE_DRIVER=bullmq: the memory queue belongs to one process');
+    if (coordinationDriver !== 'redis') problems.push('CLUSTER_INSTANCES above 1 needs COORDINATION_DRIVER=redis: counters, lockouts and leases must be shared');
+    if (storageDriver !== 's3') problems.push('CLUSTER_INSTANCES above 1 needs STORAGE_DRIVER=s3: local files belong to one host');
+  }
+
   const dashboardPort = numeric('DASHBOARD_PORT', 3000, { min: 0, max: 65535 });
   const saasMode = oneOf('SAAS_MODE', ['private', 'saas'], 'private');
   const allowSandboxMail = bool(env.ALLOW_SANDBOX_MAIL, false);
@@ -101,6 +118,21 @@ export function loadConfig(env = process.env) {
       maxBodyBytes: numeric('MAX_BODY_BYTES', 1_048_576, { min: 1024 }),
       requestTimeoutMs: numeric('REQUEST_TIMEOUT_MS', 15_000, { min: 1000 }),
       shutdownGraceMs: numeric('SHUTDOWN_GRACE_MS', 10_000, { min: 0 }),
+      // Requests being handled at once before new ones are refused with 503 and retry-after (0 turns the limit off). Protects one instance from a burst.
+      maxInFlight: numeric('MAX_IN_FLIGHT', strict ? 400 : 0, { min: 0 }),
+      // Time between "not ready" and closing the listener on shutdown, so the load balancer stops sending traffic first.
+      drainDelayMs: numeric('DRAIN_DELAY_MS', strict ? 5000 : 0, { min: 0, max: 60_000 }),
+    },
+    cluster: {
+      instances: clusterInstances,
+      instanceId: env.INSTANCE_ID || undefined,
+      heartbeatMs: numeric('HEARTBEAT_MS', 10_000, { min: 50 }),
+      presenceTtlMs: numeric('PRESENCE_TTL_MS', 30_000, { min: 100 }),
+    },
+    coordination: {
+      driver: coordinationDriver, redisUrl: env.REDIS_URL, prefix: env.COORDINATION_PREFIX ?? 'vap:',
+      probeMs: numeric('COORDINATION_PROBE_MS', 5000, { min: 50 }),
+      commandTimeoutMs: numeric('COORDINATION_TIMEOUT_MS', 2000, { min: 50, max: 30_000 }),
     },
     dashboard: {
       port: dashboardPort,

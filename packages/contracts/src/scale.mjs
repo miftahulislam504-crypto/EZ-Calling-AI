@@ -85,3 +85,50 @@ export const CONNECTOR_GENERIC_EVENT = 'connector.event';
 export const CONNECTOR_LIMITS = Object.freeze({
   maxPerWorkspace: 20, maxInboundBytes: 262_144, maxStoredPayloadBytes: 65_536, maxNameLength: 80, replayWindowSeconds: 300, maxDeliveryAttempts: 8,
 });
+
+// ---- Advanced analytics and optimization (plan 13.2 business intelligence, 13.3 optimization)
+
+/** Periods the insight views can look back over, in days. */
+export const INSIGHT_WINDOWS = Object.freeze([7, 14, 30, 60, 90]);
+export const INSIGHT_LIMITS = Object.freeze({
+  maxProductGroups: 30, maxRulesPerGroup: 10, maxRuleValueLength: 80, maxNameLength: 80, maxDays: 90,
+  minSampleBestTime: 30, minSampleRetryGap: 20, minOrdersForRoi: 10, minPricedShareForRoi: 0.9, maxRunningExperiments: 3, forecastDays: 7, forecastHistoryDays: 56,
+});
+
+/** How a product group recognises an item of an order: by SKU or by name, at the start, anywhere, or exactly. Orders carry no category, so the workspace defines its own groups. */
+export const GROUP_RULE_FIELDS = Object.freeze(['sku', 'name']);
+export const GROUP_RULE_OPS = Object.freeze(['starts_with', 'contains', 'equals']);
+
+/** Outcomes that count as a decision made by the customer or by customer care. Same set the operations report uses. */
+export const DECISIVE_OUTCOMES = Object.freeze(['confirmed', 'cancellation_requested', 'agent_transferred', 'agent_callback']);
+
+export const SENSITIVITY_LEVELS = Object.freeze(['low', 'normal', 'high']);
+export const SENSITIVITY_LABELS = Object.freeze({ low: 'Low: only large changes', normal: 'Normal', high: 'High: smaller changes too' });
+export const INSIGHT_DEFAULTS = Object.freeze({ sensitivity: 'normal', anomalyScanEnabled: true, notifyOnAnomaly: true, minSampleBestTime: 30, minSampleRetryGap: 20 });
+
+// ---- Script experiments (plan 13.3 "voice script A/B testing")
+
+export const EXPERIMENT_STATUSES = Object.freeze(['draft', 'running', 'paused', 'concluded']);
+export const EXPERIMENT_VARIANTS = Object.freeze(['control', 'challenger']);
+export const EXPERIMENT_STOP_REASONS = Object.freeze(['manual', 'target_reached', 'guardrail']);
+export const EXPERIMENT_WINNERS = Object.freeze(['control', 'challenger', 'none']);
+export const EXPERIMENT_DEFAULTS = Object.freeze({ splitPercent: 50, targetPerArm: 200, guardrailMinPerArm: 50, guardrailPValue: 0.01 });
+export const EXPERIMENT_LIMITS = Object.freeze({ splitPercent: { min: 10, max: 90 }, targetPerArm: { min: 30, max: 5000 }, noteLength: 500 });
+
+// ---- Anomaly detection (plan 13.3 "anomaly detection for unusual call cost and failure")
+
+export const ANOMALY_WINDOW_HOURS = 6;
+export const ANOMALY_BASELINE_DAYS = 14;
+export const ANOMALY_STATUSES = Object.freeze(['open', 'acknowledged', 'resolved']);
+export const ANOMALY_SCOPES = Object.freeze(['workspace', 'provider_account']);
+/** What is watched, in which direction a change is bad, and the label shown to people. `kind` rate: a share of calls; value: an amount. */
+export const ANOMALY_METRICS = Object.freeze({
+  provider_failure_rate: { label: 'Network failure rate', kind: 'rate', direction: 'up_is_bad', scope: 'provider_account' },
+  submit_refusal_rate: { label: 'Provider refusal or timeout rate', kind: 'rate', direction: 'up_is_bad', scope: 'provider_account' },
+  answer_rate: { label: 'Answer rate', kind: 'rate', direction: 'down_is_bad', scope: 'workspace' },
+  confirmation_rate: { label: 'Confirmation rate', kind: 'rate', direction: 'down_is_bad', scope: 'workspace' },
+  cost_per_answered_call: { label: 'Cost per answered call', kind: 'value', direction: 'up_is_bad', scope: 'provider_account' },
+  cost_per_minute: { label: 'Cost per connected minute', kind: 'value', direction: 'up_is_bad', scope: 'provider_account' },
+  spend_in_window: { label: 'Spend in the last hours', kind: 'value', direction: 'up_is_bad', scope: 'workspace' },
+  average_call_seconds: { label: 'Average connected call length', kind: 'value', direction: 'both', scope: 'workspace' },
+});

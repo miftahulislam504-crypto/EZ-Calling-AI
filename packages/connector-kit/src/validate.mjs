@@ -92,6 +92,7 @@ export function validateInboundRules(rules, { eventTypes = [], genericEvent = 'c
 }
 
 /** @returns {{ severity: 'error' | 'warning', path: string, message: string }[]} */
+/** @param {any} rules @param {{ eventTypes?: readonly string[] }} [options] */
 export function validateOutboundRules(rules, { eventTypes = [] } = {}) {
   const out = [];
   if (!Array.isArray(rules)) return [issue('error', 'outboundRules', 'must be a list')];

@@ -6,6 +6,8 @@ Source plan: `docs/plan/voice-automation-platform-advanced-plan.md`. Quick start
 
 ## Current state
 
+Version 0.8.0. Everything runs against sandbox providers and models. **Not ready for real customers**: `docs/release/go-live-checklist.md` lists what is missing. Documentation index: `docs/README.md`.
+
 - Phase 0 (discovery and technical validation): documents and validation tooling complete; real-network provider test pending. See `docs/phase-0/README.md`.
 - Phase 1 (platform foundation): secure API, tenant model, roles, two-step verification, audit log, observability, queue port and the English dashboard are built and tested. NestJS, Next.js, Prisma and BullMQ could not be installed, so the foundation runs on dependency-free Node with the same boundaries; the PostgreSQL and Redis adapters are open items. See `docs/phase-1/README.md`.
 
@@ -13,7 +15,7 @@ Source plan: `docs/plan/voice-automation-platform-advanced-plan.md`. Quick start
 - Phase 4 (agent and operations): agents and transfer routing, live monitor with real-time stream, failure queue, operational controls, alerts and incidents, cost dashboard, operations analytics, data retention, export and erasure. See `docs/phase-4/README.md` and `docs/phase-4/decisions.md`.
 - Phase 5 (advanced workflow platform): workflow engine and visual builder, versions and publish gate, templates for every use case, schedules and segments, messaging, tickets and notifications. See `docs/phase-5/README.md`.
 - Phase 6 (AI voice agent): a controlled Bangla voice assistant inside workflow calls with disclosure, identity check, six tools, approved knowledge, hand-over, evaluation and a release gate, cost limits, retention controls. Built and tested against sandbox models; the real model and the streaming proof of concept are open items. See `docs/phase-6/README.md`.
-- Phase 8 (scale and ecosystem), in progress, parts 1 and 2 done: multi-provider routing and failover, the advanced contact center (skills and skill routing, wait queue, warm transfer, dispositions and notes, screen-pop, supervisor wall, quality review and coaching, softphone session), and connectors for CRM, ERP, payment, courier, store and team chat systems with the inbound webhook trigger and staff email copies. See `docs/phase-8/README.md` and `docs/phase-8/connectors.md`.
+- Phase 8 (scale and ecosystem), all five parts built (version 0.8.0). Part 3: analytics and optimization. Part 4: marketplace, regional languages, client libraries. Part 5: several-instance support, proven only in simulation (`docs/phase-8/high-availability-and-scale.md`). Parts 1 and 2: multi-provider routing and failover, the advanced contact center (skills and skill routing, wait queue, warm transfer, dispositions and notes, screen-pop, supervisor wall, quality review and coaching, softphone session), and connectors for CRM, ERP, payment, courier, store and team chat systems with the inbound webhook trigger and staff email copies. See `docs/phase-8/README.md` and `docs/phase-8/connectors.md`.
 
 ## Conventions
 
@@ -28,6 +30,7 @@ Source plan: `docs/plan/voice-automation-platform-advanced-plan.md`. Quick start
 ```text
 npm run start:api        # API on http://127.0.0.1:4000
 npm run start:dashboard  # dashboard on http://localhost:3000 (open this one)
+npm run scale:plan -- --orders-per-day 2000   # sizing estimate
 npm test                 # all tests (Node 20 or newer, no dependencies needed)
 npm run verify           # lint, migration gate and tests
 npm run lint             # architecture and security rules
@@ -52,6 +55,9 @@ packages/validation/     # strict schemas, E.164 phone normalization
 packages/config/         # validated configuration, fail-fast in staging and production
 packages/queue/          # queue port, memory driver, BullMQ driver (not yet run)
 packages/provider-sdk/   # capability keys, selection gate, webhook signature
+packages/language-kit/   # English spoken numbers, prompt packs for English and regional varieties, translations
+packages/marketplace-kit/ # private-data scan, portable workflows, settings, differences, ratings
+sdks/                    # public API SDKs: Node.js, Python, PHP (preview 0.1.0)
 infrastructure/          # Dockerfiles, monitoring examples, Phase 0 validation tooling
 prisma/                  # schema and migration (written, not yet applied to PostgreSQL)
 docs/                    # plan, requirements, traceability, phase documents

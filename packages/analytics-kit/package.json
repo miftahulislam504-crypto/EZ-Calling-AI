@@ -1,0 +1,8 @@
+{
+  "name": "@vap/analytics-kit",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure analytics kit: confidence intervals, significance tests, best-time and retry-gap advice, anomaly detection, seasonal forecasts and capacity maths (plan sections 13.2, 13.3). No I/O.",
+  "main": "src/index.mjs"
+}

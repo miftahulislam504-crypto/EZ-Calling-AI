@@ -14,3 +14,6 @@ export * from './voice.mjs';
 export * from './operations.mjs';
 export * from './saas.mjs';
 export * from './scale.mjs';
+export * from './languages.mjs';
+export * from './marketplace.mjs';
+export * from './sdks.mjs';

@@ -1,0 +1,9 @@
+{
+  "name": "ez-calling-ai/sdk",
+  "description": "PHP client for the EZ Calling AI integration API: events, orders, health check and webhook signature verification. No dependencies.",
+  "type": "library",
+  "version": "0.1.0",
+  "license": "proprietary",
+  "require": { "php": ">=8.0", "ext-curl": "*", "ext-json": "*" },
+  "autoload": { "psr-4": { "EzCalling\\": "src/" } }
+}

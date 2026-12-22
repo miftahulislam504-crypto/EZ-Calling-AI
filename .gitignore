@@ -10,7 +10,9 @@ dist/
 coverage/
 *.log
 .DS_Store
-data/
+/data/
+# only the runtime data folder at the repository root is ignored: docs/phase-0/data holds example files the tests read
+
 *.tmp
 .vscode/
 .idea/

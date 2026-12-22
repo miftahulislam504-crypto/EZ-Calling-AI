@@ -6,6 +6,7 @@
 //   1 confirm   2 agent (transfer connects)   3 cancel   4 no_answer   5 busy   6 invalid_input (twice)   7 no_input (twice)
 //   8 hangup (customer hangs up after answering)   9 failed (network failure while ringing)   0 agent_unavailable (transfer fails)
 
+import { randomBytes } from 'node:crypto';
 import { assertProviderAdapter, ProviderError, ProviderTimeoutError } from '../adapter.mjs';
 import { createCapabilityProfile } from '../capabilities.mjs';
 import { computeSignature, verifySignature } from '../webhook-signature.mjs';
@@ -36,6 +37,7 @@ export function createSandboxAdapter({ webhookSecrets, deliver = null, clock = {
   const refusedTransferNumbers = new Map(); // number -> reason: numbers that do not take a transfer (a test control)
   let autoplay = true;
   let sequence = 0;
+  const tag = randomBytes(3).toString('hex'); // two processes (two instances behind a load balancer) must never hand out the same call id
 
   const sign = (rawBody) => {
     const timestamp = String(Math.floor(clock.nowMs() / 1000));
@@ -123,7 +125,7 @@ export function createSandboxAdapter({ webhookSecrets, deliver = null, clock = {
       if (behavior === 'rejected') throw new ProviderError('The provider refused this call', { code: 'rejected', retryable: false });
       if (behavior === 'timeout_not_created') throw new ProviderTimeoutError();
       sequence += 1;
-      const call = { id: `sbx_${String(sequence).padStart(6, '0')}`, clientReference, to, from, scenario: SANDBOX_SCENARIOS.includes(metadata.scenario) ? metadata.scenario : scenarioForPhone(to), state: 'queued', ended: false, log: [], createdAt: clock.nowMs() };
+      const call = { id: `sbx_${tag}_${String(sequence).padStart(6, '0')}`, clientReference, to, from, scenario: SANDBOX_SCENARIOS.includes(metadata.scenario) ? metadata.scenario : scenarioForPhone(to), state: 'queued', ended: false, log: [], createdAt: clock.nowMs() };
       calls.set(call.id, call); byReference.set(clientReference, call);
       if (behavior === 'timeout_created') { if (autoplay) { const p = simulate(call).catch(() => {}); running.add(p); p.finally(() => running.delete(p)); } throw new ProviderTimeoutError(); }
       if (autoplay) { const p = simulate(call).catch(() => {}); running.add(p); p.finally(() => running.delete(p)); }

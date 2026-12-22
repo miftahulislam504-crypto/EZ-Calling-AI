@@ -1,0 +1,14 @@
+{
+  "name": "@ez-calling-ai/sdk",
+  "version": "0.1.0",
+  "description": "Node.js client for the EZ Calling AI integration API: send events and orders, check the connection and verify webhook signatures. No dependencies.",
+  "type": "module",
+  "main": "src/index.mjs",
+  "types": "src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.mjs" } },
+  "files": ["src", "README.md"],
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true,
+  "keywords": ["voice", "automation", "orders", "webhooks"]
+}

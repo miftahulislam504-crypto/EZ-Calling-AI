@@ -1,0 +1,8 @@
+{
+  "name": "@vap/marketplace-kit",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure marketplace kit: private-data scan, making a workflow portable, listing parameters, version differences, rating summary and listing metadata checks (plan section 20 Phase 8). No I/O.",
+  "main": "src/index.mjs"
+}

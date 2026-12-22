@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ez-calling-ai"
+version = "0.1.0"
+description = "Python client for the EZ Calling AI integration API: events, orders, health check and webhook signature verification. No dependencies."
+requires-python = ">=3.9"
+readme = "README.md"
+license = { text = "Proprietary" }
+
+[tool.setuptools]
+packages = ["ez_calling_ai"]
