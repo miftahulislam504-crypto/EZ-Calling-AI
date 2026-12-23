@@ -430,3 +430,7 @@ The first GitHub Actions run failed: `cache: npm` needs a lock file and the proj
 Browser tests then showed three failures, now fixed: the icon rail covered page content and squeezed the workspace name (both from the redesign), and inline style attributes were blocked by the content security policy in provider routing (older; the same fix applied in contact centre).
 Local results on Node 22: lint, typecheck (TypeScript 6.0.3, CI installs 5.x), migration gate and OpenAPI check pass; 921 tests pass, 8 skipped without Playwright; browser tests 8 of 8 pass with it. Docker build job not run.
 Later: commit `package-lock.json` and restore npm caching.
+
+First full run on GitHub Actions (2026-12-23): verify passed (921 tests, 8 skipped), container-scan passed, browser 928 of 929. The one failure was a timing race in `tests/e2e/saas.test.mjs`: the test could type the email into the sign-in page before the reset page had drawn. It now waits for the reset page heading. Reproduced with a delayed route change and confirmed fixed locally; not yet re-run on GitHub.
+
+Demo hosting (2026-12-23): added `render.yaml` (Render free plan, API and dashboard in one service). Smoke-tested locally with the same settings: home page, readiness, sign-up and sign-in work in staging mode. Not yet deployed on Render. Data is erased on restart, and calls still use the sandbox provider.
