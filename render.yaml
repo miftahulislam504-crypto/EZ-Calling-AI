@@ -1,0 +1,27 @@
+# Demo hosting on Render's free plan. Data is erased on every restart: not for real customers.
+services:
+  - type: web
+    name: ez-calling-ai
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: export PUBLIC_URL=$RENDER_EXTERNAL_URL; npm run start:api & DASHBOARD_HOST=0.0.0.0 DASHBOARD_PORT=$PORT npm run start:dashboard
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: APP_ENV
+        value: staging
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: METRICS_TOKEN
+        generateValue: true
+      - key: STORE_DRIVER
+        value: file
+      - key: QUEUE_DRIVER
+        value: memory
+      - key: ALLOW_NON_DURABLE_STORE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"
