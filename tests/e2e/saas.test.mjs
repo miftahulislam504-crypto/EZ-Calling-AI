@@ -146,6 +146,7 @@ test('SaaS pages: setup, plans, invoices, payment, invitations, support, status 
     anon.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
     await anon.goto(`${origin}/#/login`);
     await anon.getByRole('link', { name: 'Forgot your password?' }).click();
+    await anon.getByRole('heading', { name: 'Reset your password' }).waitFor();
     await anon.getByLabel('Email').fill('nobody@acme.test');
     await anon.getByRole('button', { name: 'Send reset link' }).click();
     await anon.getByText(/If that address has an account/).waitFor();
