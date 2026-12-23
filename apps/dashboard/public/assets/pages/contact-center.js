@@ -209,7 +209,7 @@ export async function agentWorkbench(ctx, { base, tz, show }) {
     const dErr = h('div', { class: 'error', role: 'alert' });
     const save = button({ label: pop.disposition ? 'Update outcome' : 'Save outcome', kind: 'primary', onClick: async (e) => { dErr.textContent = ''; if (!code.select.value) { dErr.textContent = 'Choose how the call ended.'; return; } try { await busy(e.currentTarget, () => api.post(`${base}/agents/me/calls/${callId}/disposition`, { code: code.select.value, ...(dnote.input.value.trim() ? { note: dnote.input.value.trim() } : {}), ...(follow.input.value ? { followUpAt: new Date(follow.input.value).toISOString() } : {}) })); toast({ title: 'Outcome saved' }); dialog.close(); show(); } catch (ex) { dErr.textContent = ex.details?.map((d) => d.message).join(' ') || ex.message; } } });
     const section = (title, ...children) => h('div', { class: 'stack-sm' }, h('h4', null, title), ...children);
-    const kv = (k, v) => h('div', { class: 'row-wrap' }, h('span', { class: 'faint', style: 'min-width:120px' }, k), h('span', null, v));
+    const kv = (k, v) => h('div', { class: 'row-wrap' }, h('span', { class: 'faint min-120' }, k), h('span', null, v));
     const parts = [];
     if (pop.customer) parts.push(section('Customer', kv('First name', pop.customer.firstName ?? '-'), kv('Language', (pop.customer.language ?? '-').toUpperCase()), kv('Earlier calls', String(pop.customer.previousCalls))));
     if (pop.order) parts.push(section(`Order ${pop.order.orderNumber}`, kv('Status', pop.order.status.replace(/_/g, ' ')), kv('Items', pop.order.items.map((i) => `${i.quantity} x ${i.name}`).join(', ')), kv('Total', `${(pop.order.totalMinor / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })} ${pop.order.currency}`)));

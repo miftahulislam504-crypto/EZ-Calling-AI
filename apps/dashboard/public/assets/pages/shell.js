@@ -26,7 +26,7 @@ export function createShell(ctx) {
   const links = new Map();
   const nav = h('nav', { class: 'nav', 'aria-label': 'Main' }, ...groups.map((g) => h('div', { class: 'nav-group' }, h('div', { class: 'nav-title' }, g),
     ...visible.filter((n) => n.group === g).map((n) => {
-      const a = h('a', { class: 'nav-link', href: `#/${n.id === 'overview' ? '' : n.id}`, onClick: () => closeNav() }, icon(NAV_ICONS[n.id], { size: 18 }), h('span', null, n.label), PHASE_SHORT(n.id) && h('span', { class: 'soon' }, PHASE_SHORT(n.id)));
+      const a = h('a', { class: 'nav-link', href: `#/${n.id === 'overview' ? '' : n.id}`, onClick: (e) => { closeNav(); if (e.detail) sidebar.classList.add('rail-shut'); } }, icon(NAV_ICONS[n.id], { size: 18 }), h('span', null, n.label), PHASE_SHORT(n.id) && h('span', { class: 'soon' }, PHASE_SHORT(n.id)));
       links.set(n.id, a); return a;
     }))));
 
@@ -51,7 +51,7 @@ export function createShell(ctx) {
   const menuBtn = h('button', { class: 'btn btn-ghost btn-icon menu-btn', type: 'button', 'aria-label': 'Open menu', onClick: () => document.body.classList.toggle('nav-open') }, icon('menu', { size: 20 }));
   const closeNav = () => document.body.classList.remove('nav-open');
 
-  const sidebar = h('aside', { class: 'sidebar' },
+  const sidebar = h('aside', { class: 'sidebar', onPointerleave: () => sidebar.classList.remove('rail-shut') },
     h('div', { class: 'brand' }, h('span', { class: 'logo' }, logoMark(22)), h('div', null, PRODUCT_NAME, h('small', null, PRODUCT_TAGLINE))),
     wsWrap, nav,
     h('div', { class: 'side-foot' }, h('div', { class: 'user-card' }, avatar(s.user.name), h('div', null, h('div', { class: 'u-name' }, s.user.name), h('div', { class: 'u-mail' }, s.user.email)))));

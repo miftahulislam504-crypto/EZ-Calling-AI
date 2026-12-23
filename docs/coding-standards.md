@@ -4,7 +4,7 @@ Enforced by `npm run lint` (`scripts/lint.mjs`), `npm run typecheck` (TypeScript
 
 ## Language and style
 
-- Node 20 or newer, ES modules (`.mjs`), no runtime dependencies in Phase 1.
+- Node 22 or newer, ES modules (`.mjs`), no runtime dependencies in Phase 1.
 - Types are written as JSDoc and checked with `tsc --checkJs`. Prefer small typedefs over `any`.
 - Two-space indentation, no tabs, kebab-case file names, no emoji anywhere in the repository.
 - All user-facing dashboard text is English. Voice prompts, replies and AI training content are Bangla and live outside UI code.

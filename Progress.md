@@ -423,3 +423,10 @@ Phase 8 is built in all five parts (version 0.8.0). There is no further phase in
 Overview restyled to the owner's reference and logo: floating icon rail (opens on hover or focus), hero, four stat cards, 7/30/90 day chart, live calls, flow builder, recent activity. All earlier sections stay below. Files: `dashboard.css`, `lib/dash-ui.js`, `pages/overview.js`, `lib/icons.js` (logo), `index.html`.
 Left out from the reference: custom date range, global search, agent performance ring, plan badge, in-card mute/hang-up/keypad. Robot art is cropped from the reference image; replace with a clean export before launch.
 Tests: no-emoji, lint, brand and dashboard integration tests pass. Not yet viewed in a real browser.
+
+## CI fix (2026-12-23)
+
+The first GitHub Actions run failed: `cache: npm` needs a lock file and the project has none. The cache setting is removed. CI and `engines` now use Node 22, because Node 20 cannot expand the test glob.
+Browser tests then showed three failures, now fixed: the icon rail covered page content and squeezed the workspace name (both from the redesign), and inline style attributes were blocked by the content security policy in provider routing (older; the same fix applied in contact centre).
+Local results on Node 22: lint, typecheck (TypeScript 6.0.3, CI installs 5.x), migration gate and OpenAPI check pass; 921 tests pass, 8 skipped without Playwright; browser tests 8 of 8 pass with it. Docker build job not run.
+Later: commit `package-lock.json` and restore npm caching.

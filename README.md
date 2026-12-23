@@ -31,7 +31,7 @@ Version 0.8.0. Everything runs against sandbox providers and models. **Not ready
 npm run start:api        # API on http://127.0.0.1:4000
 npm run start:dashboard  # dashboard on http://localhost:3000 (open this one)
 npm run scale:plan -- --orders-per-day 2000   # sizing estimate
-npm test                 # all tests (Node 20 or newer, no dependencies needed)
+npm test                 # all tests (Node 22 or newer, no dependencies needed)
 npm run verify           # lint, migration gate and tests
 npm run lint             # architecture and security rules
 npm run typecheck        # TypeScript checkJs (needs `npm install` for typescript)

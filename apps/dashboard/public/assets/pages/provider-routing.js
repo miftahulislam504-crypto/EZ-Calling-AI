@@ -18,6 +18,9 @@ const REQUIRE_LABEL = { supportsDtmf: 'Keypad input', supportsTts: 'Text-to-spee
 const healthKind = (n) => (n >= 85 ? '' : n >= 60 ? 'warn' : 'bad');
 
 /** A card for the voice providers tab. `reload` re-renders the whole tab. */
+// Width goes through the style object: the content security policy blocks style attributes.
+function healthFill(score) { const s = h('span'); s.style.width = `${score}%`; return s; }
+
 export async function providerRoutingSection(ctx, { base }) {
   const holder = h('section', { class: 'card', 'data-testid': 'provider-routing' }, h('div', { class: 'card-pad' }, skeleton(3)));
   const state = { environment: 'test' };
@@ -53,7 +56,7 @@ export async function providerRoutingSection(ctx, { base }) {
       return h('div', { class: `route-member${m.enabled ? '' : ' is-off'}`, 'data-testid': 'route-member' },
         h('div', { class: 'rank' }, String(i + 1)),
         h('div', { class: 'stack-sm' }, h('div', { class: 'row-wrap' }, h('strong', null, a?.label ?? m.label), a && badge(a.status, a.status === 'active' ? 'ok' : 'warn'), hl?.circuitOpen && badge('Paused after failures', 'bad'), hl && badge(`Health ${hl.score}`, hl.score >= 85 ? 'ok' : hl.score >= 60 ? 'warn' : 'bad')),
-          h('div', { class: 'row-wrap' }, on.el, tx.el, pr.el, h('div', { style: 'max-width:110px' }, weight.el))),
+          h('div', { class: 'row-wrap' }, on.el, tx.el, pr.el, h('div', { class: 'w-110' }, weight.el))),
         edit && h('div', { class: 'row-wrap' }, up, down));
     }));
     drawList();
@@ -83,7 +86,7 @@ export async function providerRoutingSection(ctx, { base }) {
     const healthTable = health.items.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, ...['Account', 'Health', 'Calls', 'Answered', 'Refused or timed out', 'Setup time', 'Est. 1 min call', 'Observed per minute'].map((x) => h('th', null, x)))),
       h('tbody', null, ...health.items.filter((x) => x.environment === env).map((x) => { const c = costBy[x.accountId] ?? null; return h('tr', null,
         h('td', null, h('div', { class: 'name' }, x.label), h('div', { class: 'row-wrap' }, x.circuitOpen && badge('Paused', 'bad'), x.isDefault && badge('Default', 'accent'))),
-        h('td', null, h('div', { class: 'row-wrap' }, h('div', { class: `health-bar ${healthKind(x.score)}`, role: 'img', 'aria-label': `Health ${x.score} of 100` }, h('span', { style: `width:${x.score}%` })), h('span', { class: 'num' }, String(x.score)), !x.sampled && h('span', { class: 'faint' }, 'little history'))),
+        h('td', null, h('div', { class: 'row-wrap' }, h('div', { class: `health-bar ${healthKind(x.score)}`, role: 'img', 'aria-label': `Health ${x.score} of 100` }, healthFill(x.score)), h('span', { class: 'num' }, String(x.score)), !x.sampled && h('span', { class: 'faint' }, 'little history'))),
         h('td', { class: 'num' }, x.attempts), h('td', { class: 'num' }, x.answerRate === null ? '-' : `${x.answerRate}%`), h('td', { class: 'num' }, `${x.refused + x.timeouts}`), h('td', { class: 'num' }, x.averageSetupSeconds === null ? '-' : `${x.averageSetupSeconds} s`),
         h('td', { class: 'num' }, c ? money(c.estimatedPerMinuteCallMinor, c.currency) : '-'), h('td', { class: 'num' }, c?.observedPerMinuteMinor ? money(c.observedPerMinuteMinor, c.currency) : '-')); })))) : emptyState({ iconName: 'phone', title: 'No accounts', text: 'Add a voice provider account above.' });
 

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "EZ Calling AI: an API-first, multi-tenant voice automation platform.",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "test": "node --test \"tests/**/*.test.mjs\"",
